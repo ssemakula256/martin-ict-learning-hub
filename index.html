@@ -1,0 +1,1277 @@
+<!DOCTYPE html><html lang="en">
+<head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>MARTIN ICT LEARNING HUB | Digital Learning Platform</title><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#092b50">
+<meta name="description" content="MARTIN ICT LEARNING HUB - Learn, explore technology, access online lessons and develop digital skills."><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet"><style>
+
+:root {
+    --navy: #092b50;
+    --blue: #145da0;
+    --gold: #d6a642;
+    --light: #f4f7fb;
+    --white: #ffffff;
+    --text: #25364a;
+    --muted: #718096;
+    --green: #16834a;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'DM Sans', Arial, sans-serif;
+    background: var(--light);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+a {
+    text-decoration: none;
+}
+
+/* HEADER */
+
+header {
+    background: var(--navy);
+    color: white;
+    padding: 17px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 3px 15px #00000020;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.brand-logo {
+    width: 48px;
+    height: 48px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: var(--gold);
+    font-size: 17px;
+}
+
+.brand h1 {
+    font-size: 19px;
+    letter-spacing: .4px;
+}
+
+.brand p {
+    font-size: 11px;
+    color: #d6e3f1;
+    letter-spacing: 2px;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 19px;
+}
+
+nav a {
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+nav a:hover {
+    color: var(--gold);
+}
+
+.nav-register {
+    background: var(--gold);
+    color: var(--navy);
+    padding: 10px 17px;
+    border-radius: 5px;
+}
+
+/* HERO */
+
+.hero {
+    min-height: 520px;
+    background:
+    linear-gradient(90deg, rgba(5,30,58,.95), rgba(5,30,58,.72), rgba(5,30,58,.2)),
+    url("https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1800&q=85");
+
+    background-position: center;
+    background-size: cover;
+
+    display: flex;
+    align-items: center;
+    padding: 65px 8%;
+    color: white;
+}
+
+.hero-content {
+    max-width: 720px;
+}
+
+.hero-label {
+    color: var(--gold);
+    font-weight: 700;
+    letter-spacing: 3px;
+    font-size: 12px;
+    margin-bottom: 18px;
+}
+
+.hero h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(37px, 6vw, 61px);
+    line-height: 1.15;
+    margin-bottom: 22px;
+}
+
+.hero p {
+    font-size: 17px;
+    color: #e2eaf3;
+    max-width: 600px;
+    line-height: 1.9;
+}
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 13px;
+    margin-top: 30px;
+}
+
+.button {
+    display: inline-block;
+    padding: 14px 23px;
+    border-radius: 5px;
+    font-weight: 700;
+    font-size: 14px;
+    text-align: center;
+    cursor: pointer;
+    border: none;
+    transition: .2s;
+}
+
+.button-gold {
+    background: var(--gold);
+    color: var(--navy);
+}
+
+.button-gold:hover {
+    background: #efc66b;
+    transform: translateY(-2px);
+}
+
+.button-outline {
+    border: 1px solid white;
+    color: white;
+}
+
+.button-outline:hover {
+    background: white;
+    color: var(--navy);
+}
+
+/* QUICK INTRO */
+
+.intro-strip {
+    background: white;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 28px 7%;
+    gap: 20px;
+    text-align: center;
+    border-bottom: 1px solid #e7edf4;
+}
+
+.intro-item h3 {
+    color: var(--navy);
+    font-size: 16px;
+}
+
+.intro-item p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* GENERAL SECTIONS */
+
+.section {
+    padding: 75px 7%;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.section-heading span {
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.section-heading h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    color: var(--navy);
+    font-size: 35px;
+    margin: 9px 0;
+}
+
+.section-heading p {
+    max-width: 650px;
+    margin: auto;
+    color: var(--muted);
+}
+
+/* ABOUT */
+
+.about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 45px;
+    align-items: center;
+}
+
+.about-image {
+    width: 100%;
+    height: 340px;
+    object-fit: cover;
+    border-radius: 9px;
+    box-shadow: 0 12px 30px #092b5020;
+}
+
+.about-text h2 {
+    color: var(--navy);
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 32px;
+    margin-bottom: 17px;
+}
+
+.about-text p {
+    color: var(--muted);
+    margin-bottom: 17px;
+}
+
+/* LOGIN */
+
+.login-section {
+    background: #eaf0f7;
+}
+
+.login-container {
+    max-width: 1050px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: .9fr 1.1fr;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px #092b5015;
+}
+
+.login-info {
+    background:
+    linear-gradient(rgba(5,35,69,.88), rgba(5,35,69,.88)),
+    url("https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=85");
+
+    background-size: cover;
+    background-position: center;
+    color: white;
+    padding: 45px 35px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.login-info h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 34px;
+    margin-bottom: 17px;
+}
+
+.login-info p {
+    color: #dce8f5;
+    line-height: 1.9;
+}
+
+.login-info .small-line {
+    width: 55px;
+    height: 3px;
+    background: var(--gold);
+    margin-bottom: 25px;
+}
+
+.login-form-area {
+    padding: 40px;
+}
+
+.login-form-area h2 {
+    color: var(--navy);
+    font-size: 27px;
+    margin-bottom: 5px;
+}
+
+.login-subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 16px 0 7px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #d4deea;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+}
+
+input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px #145da018;
+}
+
+.login-submit {
+    width: 100%;
+    padding: 15px;
+    margin-top: 22px;
+    border: none;
+    background: var(--navy);
+    color: white;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.login-submit:hover {
+    background: var(--blue);
+}
+
+.login-submit:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.forgot-link {
+    display: block;
+    text-align: right;
+    margin-top: 13px;
+    color: var(--blue);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.register-box {
+    margin-top: 25px;
+    padding: 20px;
+    background: #edf5ff;
+    border: 1px solid #c9ddf4;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.register-box h3 {
+    color: var(--navy);
+    margin-bottom: 6px;
+    font-size: 18px;
+}
+
+.register-box p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 15px;
+}
+
+.register-button {
+    display: block;
+    background: var(--green);
+    color: white;
+    padding: 15px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 14px;
+}
+
+.register-button:hover {
+    background: #0d6638;
+}
+
+#message {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* FEATURES */
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 23px;
+}
+
+.feature-card {
+    background: white;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid #e5ebf2;
+    transition: .25s;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px #092b5018;
+}
+
+.feature-card img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+}
+
+.feature-content {
+    padding: 23px;
+}
+
+.feature-content h3 {
+    color: var(--navy);
+    margin-bottom: 9px;
+}
+
+.feature-content p {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+/* RESEARCH */
+
+.research-section {
+    background: var(--navy);
+    color: white;
+}
+
+.research-section .section-heading h2 {
+    color: white;
+}
+
+.research-section .section-heading p {
+    color: #cbd9e9;
+}
+
+.research-grid {
+    max-width: 1000px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.research-card {
+    background: #ffffff12;
+    border: 1px solid #ffffff30;
+    border-radius: 9px;
+    padding: 25px;
+}
+
+.research-card h3 {
+    color: var(--gold);
+    margin-bottom: 9px;
+}
+
+.research-card p {
+    color: #d5e1ee;
+    font-size: 14px;
+    margin-bottom: 17px;
+}
+
+.research-card a {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--navy);
+    padding: 10px 17px;
+    border-radius: 5px;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+/* INSTALL APP */
+
+.install-section {
+    text-align: center;
+    background: #eaf0f7;
+}
+
+.install-box {
+    max-width: 850px;
+    margin: auto;
+    background: white;
+    padding: 40px 25px;
+    border-radius: 10px;
+    box-shadow: 0 8px 25px #092b5010;
+}
+
+.install-box h2 {
+    color: var(--navy);
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.install-box p {
+    color: var(--muted);
+    margin-bottom: 20px;
+}
+
+.install-button {
+    background: var(--green);
+    color: white;
+    border: none;
+    padding: 15px 25px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.install-button:hover {
+    background: #0d6638;
+}
+
+#installMessage {
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+/* FOOTER */
+
+footer {
+    background: #061e38;
+    color: white;
+    padding: 45px 7% 20px;
+}
+
+.footer-grid {
+    max-width: 1150px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 30px;
+}
+
+footer h3 {
+    color: var(--gold);
+    margin-bottom: 13px;
+}
+
+footer p,
+footer a {
+    color: #c4d3e4;
+    font-size: 13px;
+    line-height: 2;
+}
+
+footer a {
+    display: block;
+}
+
+footer a:hover {
+    color: var(--gold);
+}
+
+.copyright {
+    border-top: 1px solid #ffffff25;
+    text-align: center;
+    margin-top: 35px;
+    padding-top: 18px;
+    color: #aebfd1;
+    font-size: 12px;
+}
+
+/* MOBILE */
+
+@media(max-width: 850px) {
+
+    header {
+        justify-content: center;
+        text-align: center;
+    }
+
+    nav {
+        justify-content: center;
+        gap: 13px;
+    }
+
+    .about-grid,
+    .login-container {
+        grid-template-columns: 1fr;
+    }
+
+    .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .login-info {
+        padding: 35px;
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+}
+
+@media(max-width: 550px) {
+
+    .hero {
+        min-height: 480px;
+        padding: 50px 7%;
+    }
+
+    .hero h2 {
+        font-size: 39px;
+    }
+
+    .hero p {
+        font-size: 15px;
+    }
+
+    .intro-strip {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .section {
+        padding: 55px 6%;
+    }
+
+    .section-heading h2 {
+        font-size: 29px;
+    }
+
+    .features-grid,
+    .research-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .login-form-area {
+        padding: 25px 20px;
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .brand h1 {
+        font-size: 16px;
+    }
+
+    nav a {
+        font-size: 12px;
+    }
+
+}
+
+</style></head><body><!-- HEADER --><header><div class="brand">
+    <div class="brand-logo">MIH</div>
+
+    <div>
+        <h1>MARTIN ICT LEARNING HUB</h1>
+        <p>LEARN • PRACTISE • INNOVATE</p>
+    </div>
+</div>
+
+<nav>
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#learning">Learning</a>
+    <a href="#research">Research Centre</a>
+    <a href="#login">Login</a>
+    <a href="register.html" class="nav-register">Create Account</a>
+</nav>
+
+</header><!-- HERO --><section class="hero" id="home"><div class="hero-content">
+
+    <div class="hero-label">
+        YOUR DIGITAL LEARNING DESTINATION
+    </div>
+
+    <h2>Knowledge Today.<br>Innovation Tomorrow.</h2>
+
+    <p>
+        Welcome to MARTIN ICT LEARNING HUB, a digital environment
+        designed to help learners explore technology, access
+        educational resources and develop practical computer skills.
+    </p>
+
+    <div class="hero-buttons">
+
+        <a href="register.html" class="button button-gold">
+            CREATE STUDENT ACCOUNT
+        </a>
+
+        <a href="#login" class="button button-outline">
+            SIGN IN
+        </a>
+
+    </div>
+
+</div>
+
+</section><!-- QUICK INTRO --><section class="intro-strip"><div class="intro-item">
+    <h3>Digital Learning</h3>
+    <p>Access lessons and educational resources.</p>
+</div>
+
+<div class="intro-item">
+    <h3>Technology Skills</h3>
+    <p>Explore ICT and develop practical knowledge.</p>
+</div>
+
+<div class="intro-item">
+    <h3>Innovation</h3>
+    <p>Discover ideas and create new possibilities.</p>
+</div>
+
+</section><!-- ABOUT --><section class="section" id="about"><div class="about-grid">
+
+    <div>
+        <img
+        class="about-image"
+        src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1100&q=85"
+        alt="Students studying together">
+    </div>
+
+    <div class="about-text">
+
+        <h2>Welcome to a New Way of Learning</h2>
+
+        <p>
+            MARTIN ICT LEARNING HUB brings learning resources,
+            digital communication and technology education
+            together in one convenient platform.
+        </p>
+
+        <p>
+            Students can sign in to access lessons, study materials,
+            announcements and other available learning services.
+        </p>
+
+        <p>
+            Our goal is to encourage creativity, knowledge sharing
+            and responsible use of technology.
+        </p>
+
+        <a href="register.html" class="button button-gold">
+            JOIN THE LEARNING HUB
+        </a>
+
+    </div>
+
+</div>
+
+</section><!-- LOGIN --><section class="section login-section" id="login"><div class="section-heading">
+
+    <span>MEMBER ACCESS</span>
+
+    <h2>Welcome Back</h2>
+
+    <p>
+        Sign in to continue your learning journey.
+        New students can create an account below.
+    </p>
+
+</div>
+
+
+<div class="login-container">
+
+    <div class="login-info">
+
+        <div class="small-line"></div>
+
+        <h2>Your Learning Journey Starts Here.</h2>
+
+        <p>
+            Access your personal dashboard, explore lessons,
+            communicate with other learners and discover
+            educational opportunities.
+        </p>
+
+    </div>
+
+
+    <div class="login-form-area">
+
+        <h2>Sign In</h2>
+
+        <p class="login-subtitle">
+            Enter your registered account details.
+        </p>
+
+
+        <form id="loginForm">
+
+            <label for="email">Email Address</label>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                autocomplete="username"
+                required
+            >
+
+
+            <label for="password">Password</label>
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+            >
+
+
+            <button type="submit" class="login-submit">
+                SIGN IN TO YOUR ACCOUNT
+            </button>
+
+        </form>
+
+
+        <a href="reset.html" class="forgot-link">
+            Forgot your password?
+        </a>
+
+
+        <div class="register-box">
+
+            <h3>New Student?</h3>
+
+            <p>
+                Don't have an account?
+                Create your student account to access the platform.
+            </p>
+
+            <a href="register.html" class="register-button">
+                CREATE STUDENT ACCOUNT
+            </a>
+
+        </div>
+
+
+        <p id="message" aria-live="polite"></p>
+
+    </div>
+
+</div>
+
+</section><!-- LEARNING FEATURES --><section class="section" id="learning"><div class="section-heading">
+
+    <span>OUR LEARNING ENVIRONMENT</span>
+
+    <h2>Explore and Learn</h2>
+
+    <p>
+        Discover the educational opportunities available
+        through the learning hub.
+    </p>
+
+</div>
+
+
+<div class="features-grid">
+
+    <div class="feature-card">
+
+        <img
+        src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=85"
+        alt="Digital learning">
+
+        <div class="feature-content">
+
+            <h3>Online Lessons</h3>
+
+            <p>
+                Access organised lessons and educational
+                topics through your student dashboard.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="feature-card">
+
+        <img
+        src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=900&q=85"
+        alt="Books and study materials">
+
+        <div class="feature-content">
+
+            <h3>Learning Materials</h3>
+
+            <p>
+                Find available educational documents,
+                notes and other study resources.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="feature-card">
+
+        <img
+        src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=900&q=85"
+        alt="Online communication">
+
+        <div class="feature-content">
+
+            <h3>Learning Community</h3>
+
+            <p>
+                Stay informed about announcements,
+                discussions and learning activities.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+</section><!-- RESEARCH CENTRE --><section class="section research-section" id="research"><div class="section-heading">
+
+    <span>EXPLORE KNOWLEDGE</span>
+
+    <h2>Research Centre</h2>
+
+    <p>
+        Explore digital research tools and discover
+        new ways to learn, investigate and create.
+    </p>
+
+</div>
+
+
+<div class="research-grid">
+
+    <div class="research-card">
+
+        <h3>ChatGPT</h3>
+
+        <p>
+            Explore an AI assistant for learning,
+            explanations, research and creative ideas.
+        </p>
+
+        <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">
+            OPEN CHATGPT
+        </a>
+
+    </div>
+
+
+    <div class="research-card">
+
+        <h3>Google Gemini</h3>
+
+        <p>
+            Discover AI-powered assistance for
+            learning, research and exploring information.
+        </p>
+
+        <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">
+            OPEN GEMINI
+        </a>
+
+    </div>
+
+</div>
+
+</section><!-- INSTALL APP --><section class="section install-section"><div class="install-box">
+
+    <h2>Take Your Learning Hub Anywhere</h2>
+
+    <p>
+        Install MARTIN ICT LEARNING HUB on your compatible
+        device and access it from your home screen.
+    </p>
+
+    <button
+        id="installApp"
+        class="install-button"
+        hidden
+    >
+        INSTALL MARTIN ICT APP
+    </button>
+
+    <p id="installMessage" aria-live="polite"></p>
+
+</div>
+
+</section><!-- FOOTER --><footer><div class="footer-grid">
+
+    <div>
+
+        <h3>MARTIN ICT LEARNING HUB</h3>
+
+        <p>
+            Empowering learners through digital education,
+            technology, knowledge and innovation.
+        </p>
+
+    </div>
+
+
+    <div>
+
+        <h3>Quick Links</h3>
+
+        <a href="#home">Home</a>
+        <a href="#about">About Us</a>
+        <a href="#learning">Learning</a>
+        <a href="#research">Research Centre</a>
+
+    </div>
+
+
+    <div>
+
+        <h3>Account</h3>
+
+        <a href="#login">Sign In</a>
+        <a href="register.html">Create Student Account</a>
+        <a href="reset.html">Reset Password</a>
+
+    </div>
+
+</div>
+
+
+<div class="copyright">
+
+    © 2026 MARTIN ICT LEARNING HUB.
+    All Rights Reserved.
+
+    <br>
+
+    Learn • Practise • Create • Innovate
+
+</div>
+
+</footer><!-- SUPABASE LOGIN --><script type="module">
+
+import { supabase } from './supabase.js';
+
+const loginForm = document.getElementById('loginForm');
+const message = document.getElementById('message');
+
+loginForm.addEventListener('submit', async function(event) {
+
+    event.preventDefault();
+
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    const button = loginForm.querySelector('button');
+
+    button.disabled = true;
+    button.textContent = 'PLEASE WAIT...';
+
+    message.style.color = '#145da0';
+    message.textContent = 'Signing in to your account...';
+
+    try {
+
+        const { data, error } =
+            await supabase.auth.signInWithPassword({
+                email,
+                password
+            });
+
+        if (error) {
+            throw error;
+        }
+
+        const { data: profile, error: profileError } =
+            await supabase
+                .from('profiles')
+                .select('role')
+                .eq('id', data.user.id)
+                .single();
+
+        if (profileError || !profile) {
+
+            await supabase.auth.signOut();
+
+            throw new Error(
+                'Your account profile was not found. Please contact an administrator.'
+            );
+
+        }
+
+        message.style.color = '#16834a';
+
+        message.textContent = 'Login successful. Opening dashboard...';
+
+        if (profile.role === 'admin') {
+
+            window.location.href = 'admin.html';
+
+        } else {
+
+            window.location.href = 'student.html';
+
+        }
+
+    } catch (error) {
+
+        message.style.color = '#c62828';
+        message.textContent = error.message || 'Login failed. Please try again.';
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = 'SIGN IN TO YOUR ACCOUNT';
+
+    }
+
+});
+
+</script><!-- APP INSTALLATION --><script>
+
+let installPrompt = null;
+
+const installButton = document.getElementById('installApp');
+const installMessage = document.getElementById('installMessage');
+
+if ('serviceWorker' in navigator) {
+
+    window.addEventListener('load', () => {
+
+        navigator.serviceWorker.register('./sw.js')
+            .then(() => console.log('Service worker registered.'))
+            .catch(error => console.error('Service worker error:', error));
+
+    });
+
+}
+
+
+window.addEventListener('beforeinstallprompt', (event) => {
+
+    event.preventDefault();
+
+    installPrompt = event;
+
+    installButton.hidden = false;
+
+});
+
+
+installButton.addEventListener('click', async () => {
+
+    if (!installPrompt) {
+
+        installMessage.textContent =
+            'If installation is unavailable, open your browser menu and select Install app or Add to Home screen.';
+
+        return;
+
+    }
+
+    installPrompt.prompt();
+
+    const result = await installPrompt.userChoice;
+
+    if (result.outcome === 'accepted') {
+
+        installMessage.textContent =
+            'Thank you for installing MARTIN ICT LEARNING HUB!';
+
+    } else {
+
+        installMessage.textContent =
+            'Installation was cancelled. You can try again later.';
+
+    }
+
+    installPrompt = null;
+    installButton.hidden = true;
+
+});
+
+
+window.addEventListener('appinstalled', () => {
+
+    installMessage.textContent =
+        'MARTIN ICT LEARNING HUB has been installed successfully!';
+
+    installButton.hidden = true;
+
+});
+
+
+// Show installation instructions when automatic installation
+// is not available, including on some mobile browsers.
+
+if (window.matchMedia('(display-mode: standalone)').matches) {
+
+    installMessage.textContent =
+        'MARTIN ICT LEARNING HUB is already installed.';
+
+} else if (/Android/i.test(navigator.userAgent)) {
+
+    setTimeout(() => {
+
+        if (!installPrompt) {
+
+            installMessage.textContent =
+                'If the install button does not appear, open Chrome menu and choose Install app or Add to Home screen.';
+
+        }
+
+    }, 1500);
+
+}
+
+</script></body>
+</html>
