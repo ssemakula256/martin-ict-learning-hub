@@ -1,0 +1,471 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Administrator Dashboard | MARTIN ICT LEARNING HUB</title><style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #102a43;
+    color: white;
+    padding: 22px;
+}
+
+header h1 {
+    font-size: 22px;
+}
+
+header p {
+    margin-top: 7px;
+    color: #cbd5e1;
+}
+
+nav {
+    background: #164e75;
+    padding: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+nav a, nav button {
+    color: white;
+    background: none;
+    border: none;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+.welcome {
+    background: white;
+    padding: 22px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px #0000000b;
+}
+
+.card h2 {
+    color: #164e75;
+    margin-bottom: 18px;
+    font-size: 19px;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.primary {
+    background: #164e75;
+    color: white;
+    border: none;
+    padding: 12px;
+    width: 100%;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.delete {
+    background: #b91c1c;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.item {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 13px 0;
+}
+
+.item h3 {
+    margin-bottom: 6px;
+    color: #102a43;
+}
+
+.item p {
+    margin: 6px 0;
+    line-height: 1.5;
+}
+
+#message {
+    margin: 15px 0;
+    line-height: 1.5;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    background: #102a43;
+    color: white;
+    margin-top: 30px;
+}
+</style></head><body><header>
+    <h1>MARTIN ICT LEARNING HUB</h1>
+    <p>Administrator Control Centre</p>
+</header><nav>
+    <a href="index.html">Visit Homepage</a>
+    <button id="logoutButton">Logout</button>
+</nav><main><section class="welcome">
+    <h2>Administrator Dashboard</h2>
+    <p id="adminName">Verifying administrator account...</p>
+    <p id="message"></p>
+</section>
+
+<div class="grid">
+
+    <section class="card">
+        <h2>Create New Lesson</h2>
+
+        <form id="lessonForm">
+
+            <input
+                type="text"
+                id="lessonTitle"
+                placeholder="Lesson title"
+                required
+            >
+
+            <input
+                type="text"
+                id="lessonTopic"
+                placeholder="Subject or topic"
+                required
+            >
+
+            <textarea
+                id="lessonDescription"
+                placeholder="Lesson description"
+            ></textarea>
+
+            <input
+                type="text"
+                id="roomCode"
+                placeholder="Lesson room code"
+                required
+            >
+
+            <select id="lessonStatus">
+                <option value="available">Available</option>
+                <option value="upcoming">Upcoming</option>
+            </select>
+
+            <button class="primary" type="submit">
+                Publish Lesson
+            </button>
+
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Publish Announcement</h2>
+
+        <form id="announcementForm">
+
+            <input
+                type="text"
+                id="announcementTitle"
+                placeholder="Announcement title"
+                required
+            >
+
+            <textarea
+                id="announcementMessage"
+                placeholder="Write your announcement..."
+                required
+            ></textarea>
+
+            <button class="primary" type="submit">
+                Publish Announcement
+            </button>
+
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Manage Lessons</h2>
+        <div id="lessonsList">Loading lessons...</div>
+    </section>
+
+    <section class="card">
+        <h2>Manage Announcements</h2>
+        <div id="announcementsList">
+            Loading announcements...
+        </div>
+    </section>
+
+</div>
+
+</main><footer>
+    <p>© 2026 MARTIN ICT LEARNING HUB</p>
+    <p>Administrator Portal</p>
+</footer><script type="module">
+
+import { supabase } from './supabase.js';
+
+const message = document.getElementById('message');
+
+let currentUser = null;
+
+async function checkAdmin() {
+
+    const { data, error } = await supabase.auth.getUser();
+
+    if (error || !data.user) {
+        window.location.href = 'index.html';
+        return;
+    }
+
+    currentUser = data.user;
+
+    const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('full_name, role')
+        .eq('id', currentUser.id)
+        .single();
+
+    if (profileError || !profile || profile.role !== 'admin') {
+        await supabase.auth.signOut();
+        window.location.href = 'index.html';
+        return;
+    }
+
+    document.getElementById('adminName').textContent =
+        'Welcome, ' + profile.full_name;
+
+    await loadLessons();
+    await loadAnnouncements();
+}
+
+async function loadLessons() {
+
+    const list = document.getElementById('lessonsList');
+
+    const { data, error } = await supabase
+        .from('lessons')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+    if (error) {
+        list.textContent = error.message;
+        return;
+    }
+
+    list.innerHTML = '';
+
+    if (!data.length) {
+        list.textContent = 'No lessons have been published.';
+        return;
+    }
+
+    data.forEach(lesson => {
+
+        const item = document.createElement('div');
+        item.className = 'item';
+
+        const title = document.createElement('h3');
+        title.textContent = lesson.title;
+
+        const topic = document.createElement('p');
+        topic.textContent = 'Topic: ' + lesson.topic;
+
+        const status = document.createElement('p');
+        status.textContent = 'Status: ' + lesson.status;
+
+        const remove = document.createElement('button');
+        remove.className = 'delete';
+        remove.textContent = 'Delete Lesson';
+
+        remove.addEventListener('click', async () => {
+
+            if (!confirm('Delete this lesson?')) return;
+
+            const { error } = await supabase
+                .from('lessons')
+                .delete()
+                .eq('id', lesson.id);
+
+            if (error) {
+                message.textContent = error.message;
+            } else {
+                message.textContent = 'Lesson deleted.';
+                await loadLessons();
+            }
+
+        });
+
+        item.append(title, topic, status, remove);
+        list.appendChild(item);
+
+    });
+}
+
+async function loadAnnouncements() {
+
+    const list = document.getElementById('announcementsList');
+
+    const { data, error } = await supabase
+        .from('announcements')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+    if (error) {
+        list.textContent = error.message;
+        return;
+    }
+
+    list.innerHTML = '';
+
+    if (!data.length) {
+        list.textContent = 'No announcements published.';
+        return;
+    }
+
+    data.forEach(announcement => {
+
+        const item = document.createElement('div');
+        item.className = 'item';
+
+        const title = document.createElement('h3');
+        title.textContent = announcement.title;
+
+        const content = document.createElement('p');
+        content.textContent = announcement.message;
+
+        const remove = document.createElement('button');
+        remove.className = 'delete';
+        remove.textContent = 'Delete Announcement';
+
+        remove.addEventListener('click', async () => {
+
+            if (!confirm('Delete this announcement?')) return;
+
+            const { error } = await supabase
+                .from('announcements')
+                .delete()
+                .eq('id', announcement.id);
+
+            if (error) {
+                message.textContent = error.message;
+            } else {
+                message.textContent = 'Announcement deleted.';
+                await loadAnnouncements();
+            }
+
+        });
+
+        item.append(title, content, remove);
+        list.appendChild(item);
+
+    });
+}
+
+document.getElementById('lessonForm')
+.addEventListener('submit', async event => {
+
+    event.preventDefault();
+
+    message.textContent = 'Publishing lesson...';
+
+    const { error } = await supabase
+        .from('lessons')
+        .insert({
+            title: document.getElementById('lessonTitle').value.trim(),
+            topic: document.getElementById('lessonTopic').value.trim(),
+            description: document.getElementById('lessonDescription').value.trim(),
+            room_code: document.getElementById('roomCode').value.trim(),
+            status: document.getElementById('lessonStatus').value,
+            created_by: currentUser.id
+        });
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    event.target.reset();
+    message.textContent = 'Lesson published successfully.';
+
+    await loadLessons();
+
+});
+
+document.getElementById('announcementForm')
+.addEventListener('submit', async event => {
+
+    event.preventDefault();
+
+    message.textContent = 'Publishing announcement...';
+
+    const { error } = await supabase
+        .from('announcements')
+        .insert({
+            title: document.getElementById('announcementTitle').value.trim(),
+            message: document.getElementById('announcementMessage').value.trim(),
+            created_by: currentUser.id
+        });
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    event.target.reset();
+    message.textContent = 'Announcement published successfully.';
+
+    await loadAnnouncements();
+
+});
+
+document.getElementById('logoutButton')
+.addEventListener('click', async () => {
+
+    await supabase.auth.signOut();
+    window.location.href = 'index.html';
+
+});
+
+checkAdmin();
+
+</script></body>
+</html>
