@@ -1,0 +1,19 @@
+{
+"name": "MARTIN ICT LEARNING HUB",
+"short_name": "Martin ICT",
+"description": "A digital platform for learning, technology and innovation.",
+"start_url": "./index.html",
+"scope": "./",
+"display": "standalone",
+"background_color": "#f3f6fb",
+"theme_color": "#082b59",
+"orientation": "portrait",
+"icons": [
+{
+"src": "app-icon.svg",
+"sizes": "any",
+"type": "image/svg+xml",
+"purpose": "any"
+}
+]
+}
