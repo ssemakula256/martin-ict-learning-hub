@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Group Chat | MARTIN ICT LEARNING HUB</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f4f9;
+    color: #17243a;
+}
+
+header {
+    background: #102b50;
+    color: white;
+    padding: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+}
+
+.container {
+    max-width: 1150px;
+    margin: 25px auto;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 18px;
+}
+
+.panel {
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #00000010;
+}
+
+h3 {
+    margin-bottom: 15px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d5dce7;
+    border-radius: 7px;
+    margin-bottom: 12px;
+}
+
+button {
+    background: #1765bd;
+    color: white;
+    border: none;
+    padding: 11px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .5;
+}
+
+.member, .conversation {
+    padding: 12px;
+    border-bottom: 1px solid #edf0f5;
+    cursor: pointer;
+}
+
+.member:hover, .conversation:hover {
+    background: #f1f6fc;
+}
+
+.member {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.member input {
+    width: auto;
+    margin: 0;
+}
+
+.avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #dce5f1;
+    object-fit: cover;
+}
+
+#messages {
+    height: 430px;
+    overflow-y: auto;
+    padding: 12px;
+    background: #f7f9fc;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.message {
+    background: white;
+    border: 1px solid #e5eaf1;
+    padding: 11px;
+    border-radius: 9px;
+    margin-bottom: 10px;
+    max-width: 85%;
+}
+
+.message.mine {
+    margin-left: auto;
+    background: #e3efff;
+}
+
+.message p {
+    margin-top: 6px;
+    overflow-wrap: anywhere;
+}
+
+.message time {
+    display: block;
+    margin-top: 6px;
+    font-size: 11px;
+    color: #78869a;
+}
+
+.send-area {
+    display: flex;
+    gap: 8px;
+}
+
+.send-area input {
+    margin: 0;
+}
+
+.small {
+    font-size: 12px;
+    color: #78869a;
+    margin-top: 4px;
+}
+
+.empty {
+    padding: 20px 5px;
+    text-align: center;
+    color: #78869a;
+}
+
+#status {
+    font-size: 13px;
+    margin-bottom: 12px;
+    color: #52647c;
+}
+
+@media(max-width:750px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
+
+    #messages {
+        height: 350px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h3>MARTIN ICT LEARNING HUB</h3>
+    <a href="student.html">Dashboard</a>
+</header>
+
+<div class="container">
+
+    <aside class="panel">
+
+        <h3>Create a Group</h3>
+
+        <input
+            type="text"
+            id="groupName"
+            placeholder="Enter group name"
+            maxlength="80"
+        >
+
+        <input
+            type="search"
+            id="memberSearch"
+            placeholder="Search members..."
+        >
+
+        <div id="memberResults">
+            <p class="empty">Search for group members.</p>
+        </div>
+
+        <p class="small" id="selectedCount">
+            0 members selected
+        </p>
+
+        <button id="createGroup">
+            Create Group
+        </button>
+
+        <hr style="margin:20px 0;border:0;border-top:1px solid #eee;">
+
+        <h3>Your Groups</h3>
+
+        <div id="groupList">
+            <p class="empty">Loading groups...</p>
+        </div>
+
+    </aside>
+
+    <main class="panel">
+
+        <h3 id="groupTitle">Group Messages</h3>
+
+        <div id="status">
+            Select a group to begin.
+        </div>
+
+        <div id="messages">
+            <p class="empty">Your group messages will appear here.</p>
+        </div>
+
+        <form id="sendForm" class="send-area">
+
+            <input
+                type="text"
+                id="messageInput"
+                placeholder="Write a group message..."
+                maxlength="4000"
+                disabled
+                required
+            >
+
+            <button id="sendButton" disabled>
+                Send
+            </button>
+
+        </form>
+
+    </main>
+
+</div>
+
+<script type="module">
+
+import { supabase } from "./supabase.js";
+
+const groupName = document.getElementById("groupName");
+const memberSearch = document.getElementById("memberSearch");
+const memberResults = document.getElementById("memberResults");
+const selectedCount = document.getElementById("selectedCount");
+const createGroupButton = document.getElementById("createGroup");
+const groupList = document.getElementById("groupList");
+const messagesBox = document.getElementById("messages");
+const groupTitle = document.getElementById("groupTitle");
+const statusBox = document.getElementById("status");
+const messageInput = document.getElementById("messageInput");
+const sendButton = document.getElementById("sendButton");
+const sendForm = document.getElementById("sendForm");
+
+let currentUser = null;
+let selectedMembers = new Map();
+let activeGroup = null;
+let activeChannel = null;
+let messageCache = [];
+let memberMap = {};
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function formatTime(date) {
+    return new Date(date).toLocaleString();
+}
+
+async function start() {
+
+    const { data, error } = await supabase.auth.getUser();
+
+    if (error || !data.user) {
+        location.href = "index.html";
+        return;
+    }
+
+    currentUser = data.user;
+
+    await loadGroups();
+}
+
+async function searchMembers() {
+
+    const query = memberSearch.value.trim();
+
+    if (!query) {
+        memberResults.innerHTML =
+            '<p class="empty">Search for members.</p>';
+        return;
+    }
+
+    const { data, error } = await supabase.rpc(
+        "search_members",
+        { search_text: query }
+    );
+
+    if (error) {
+        memberResults.textContent = "Member search failed.";
+        console.error(error);
+        return;
+    }
+
+    if (!data || !data.length) {
+        memberResults.innerHTML =
+            '<p class="empty">No members found.</p>';
+        return;
+    }
+
+    memberResults.innerHTML = data.map(member => {
+
+        const checked = selectedMembers.has(member.user_id);
+
+        return `
+            <label class="member">
+                <input
+                    type="checkbox"
+                    data-id="${escapeHTML(member.user_id)}"
+                    ${checked ? "checked" : ""}
+                >
+
+                <span>
+                    <strong>
+                        ${escapeHTML(member.display_name)}
+                    </strong>
+                    <div class="small">
+                        ${escapeHTML(member.member_role || "Member")}
+                    </div>
+                </span>
+            </label>
+        `;
+    }).join("");
+
+    memberResults.querySelectorAll("input").forEach(input => {
+
+        input.addEventListener("change", () => {
+
+            const member = data.find(
+                item => item.user_id === input.dataset.id
+            );
+
+            if (input.checked) {
+                selectedMembers.set(member.user_id, member);
+            } else {
+                selectedMembers.delete(member.user_id);
+            }
+
+            selectedCount.textContent =
+                selectedMembers.size + " members selected";
+        });
+
+    });
+}
+
+async function createGroup() {
+
+    const title = groupName.value.trim();
+
+    if (!title) {
+        alert("Enter a group name.");
+        return;
+    }
+
+    if (selectedMembers.size < 1) {
+        alert("Select at least one other member.");
+        return;
+    }
+
+    createGroupButton.disabled = true;
+    statusBox.textContent = "Creating group...";
+
+    const memberIds = [...selectedMembers.keys()];
+
+    const { data, error } = await supabase.rpc(
+        "create_conversation",
+        {
+            p_member_ids: memberIds,
+            p_title: title,
+            p_is_group: true
+        }
+    );
+
+    createGroupButton.disabled = false;
+
+    if (error) {
+        statusBox.textContent = "Group creation failed.";
+        console.error(error);
+        alert(error.message);
+        return;
+    }
+
+    groupName.value = "";
+    memberSearch.value = "";
+    selectedMembers.clear();
+
+    selectedCount.textContent = "0 members selected";
+
+    memberResults.innerHTML =
+        '<p class="empty">Search for group members.</p>';
+
+    await loadGroups();
+
+    await openGroup(data, title);
+}
+
+async function loadGroups() {
+
+    const { data: memberships, error } = await supabase
+        .from("conversation_members")
+        .select("conversation_id")
+        .eq("user_id", currentUser.id);
+
+    if (error) {
+        groupList.textContent = "Could not load groups.";
+        console.error(error);
+        return;
+    }
+
+    const ids = [...new Set(
+        (memberships || []).map(item => item.conversation_id)
+    )];
+
+    if (!ids.length) {
+        groupList.innerHTML =
+            '<p class="empty">No groups available.</p>';
+        return;
+    }
+
+    const { data: groups, error: groupError } = await supabase
+        .from("conversations")
+        .select("*")
+        .in("id", ids)
+        .eq("is_group", true)
+        .order("created_at", { ascending: false });
+
+    if (groupError) {
+        groupList.textContent = "Could not load groups.";
+        console.error(groupError);
+        return;
+    }
+
+    if (!groups.length) {
+        groupList.innerHTML =
+            '<p class="empty">You have not joined any groups.</p>';
+        return;
+    }
+
+    groupList.innerHTML = groups.map((group, index) => `
+        <div class="conversation" data-index="${index}">
+            <strong>${escapeHTML(group.title || "Group Chat")}</strong>
+            <div class="small">Open group</div>
+        </div>
+    `).join("");
+
+    groupList.querySelectorAll(".conversation").forEach(item => {
+
+        item.addEventListener("click", () => {
+
+            const group = groups[Number(item.dataset.index)];
+
+            openGroup(group.id, group.title);
+
+        });
+
+    });
+}
+
+async function openGroup(groupId, title) {
+
+    activeGroup = groupId;
+
+    groupTitle.textContent = title;
+    statusBox.textContent = "Loading group messages...";
+
+    messageInput.disabled = false;
+    sendButton.disabled = false;
+
+    if (activeChannel) {
+        await supabase.removeChannel(activeChannel);
+        activeChannel = null;
+    }
+
+    const { data: members, error } = await supabase.rpc(
+        "get_conversation_members",
+        { p_conversation_id: groupId }
+    );
+
+    if (error) {
+        statusBox.textContent = "Could not load group members.";
+        console.error(error);
+        return;
+    }
+
+    memberMap = {};
+
+    (members || []).forEach(member => {
+        memberMap[member.user_id] = member;
+    });
+
+    await loadMessages();
+
+    activeChannel = supabase
+        .channel("group-" + groupId)
+        .on(
+            "postgres_changes",
+            {
+                event: "INSERT",
+                schema: "public",
+                table: "private_messages",
+                filter: "conversation_id=eq." + groupId
+            },
+            event => displayMessage(event.new)
+        )
+        .subscribe();
+
+    statusBox.textContent =
+        "Group chat is connected.";
+}
+
+async function loadMessages() {
+
+    messagesBox.innerHTML =
+        '<p class="empty">Loading messages...</p>';
+
+    const { data, error } = await supabase
+        .from("private_messages")
+        .select("*")
+        .eq("conversation_id", activeGroup)
+        .order("created_at", { ascending: true })
+        .limit(200);
+
+    if (error) {
+        messagesBox.textContent = "Could not load messages.";
+        console.error(error);
+        return;
+    }
+
+    messageCache = [];
+    messagesBox.innerHTML = "";
+
+    (data || []).forEach(displayMessage);
+
+    scrollMessages();
+}
+
+function displayMessage(message) {
+
+    if (messageCache.some(item => item.id === message.id)) {
+        return;
+    }
+
+    messageCache.push(message);
+
+    const sender = memberMap[message.sender_id];
+
+    const senderName =
+        message.sender_id === currentUser.id
+            ? "You"
+            : sender?.display_name || "Member";
+
+    const box = document.createElement("div");
+
+    box.className =
+        "message" +
+        (message.sender_id === currentUser.id ? " mine" : "");
+
+    box.innerHTML = `
+        <strong>${escapeHTML(senderName)}</strong>
+        <p>${escapeHTML(message.message)}</p>
+        <time>${escapeHTML(formatTime(message.created_at))}</time>
+    `;
+
+    messagesBox.appendChild(box);
+
+    scrollMessages();
+}
+
+function scrollMessages() {
+    messagesBox.scrollTop = messagesBox.scrollHeight;
+}
+
+sendForm.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const message = messageInput.value.trim();
+
+    if (!message || !activeGroup) return;
+
+    sendButton.disabled = true;
+
+    const { error } = await supabase
+        .from("private_messages")
+        .insert({
+            conversation_id: activeGroup,
+            sender_id: currentUser.id,
+            message: message
+        });
+
+    if (error) {
+        statusBox.textContent = "Message could not be sent.";
+        console.error(error);
+    } else {
+        messageInput.value = "";
+        statusBox.textContent = "Message sent.";
+    }
+
+    sendButton.disabled = false;
+    messageInput.focus();
+});
+
+memberSearch.addEventListener("input", () => {
+
+    clearTimeout(window.searchTimer);
+
+    window.searchTimer = setTimeout(searchMembers, 400);
+
+});
+
+createGroupButton.addEventListener("click", createGroup);
+
+start();
+
+</script>
+
+</body>
+</html>
