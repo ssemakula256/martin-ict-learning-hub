@@ -406,33 +406,288 @@ the world of technology.
 </footer>
 
 <script type="module">
-import { supabase } from './supabase.js';
+import { supabase } from "./supabase.js";
 
-let installPrompt = null;
+/* =====================================
+   MARTIN ICT LEARNING HUB
+   WELCOME PAGE JAVASCRIPT
+===================================== */
 
-const installButton = document.getElementById('installApp');
+document.addEventListener("DOMContentLoaded", () => {
 
-window.addEventListener('beforeinstallprompt', (event) => {
-    event.preventDefault();
-    installPrompt = event;
-    installButton.hidden = false;
-});
+    // HTML ELEMENTS
+    const loginForm = document.getElementById("loginForm");
+    const loginEmail = document.getElementById("loginEmail");
+    const loginPassword = document.getElementById("loginPassword");
+    const loginButton = document.getElementById("loginButton");
+    const loginMessage = document.getElementById("loginMessage");
 
-installButton.addEventListener('click', async () => {
-    if (!installPrompt) {
-        alert('Installation is not currently available on this browser. Please try again later.');
-        return;
+    const courseList = document.getElementById("courseList");
+    const announcementList = document.getElementById("announcementList");
+
+    /* =====================================
+       1. DISPLAY LOGIN MESSAGES
+    ===================================== */
+
+    function showMessage(message, success = false) {
+        if (!loginMessage) return;
+
+        loginMessage.textContent = message;
+        loginMessage.style.color = success ? "green" : "red";
     }
 
-    installPrompt.prompt();
+    /* =====================================
+       2. STUDENT AND ADMIN LOGIN
+    ===================================== */
 
-    const result = await installPrompt.userChoice;
+    if (loginForm) {
+        loginForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
 
-    if (result.outcome === 'accepted') {
-        installButton.textContent = 'APP INSTALLED';
+            const email = loginEmail?.value.trim();
+            const password = loginPassword?.value;
+
+            if (!email || !password) {
+                showMessage("Please enter your email and password.");
+                return;
+            }
+
+            loginButton.disabled = true;
+            loginButton.textContent = "Signing in...";
+
+            try {
+                const { data, error } =
+                    await supabase.auth.signInWithPassword({
+                        email,
+                        password
+                    });
+
+                if (error) throw error;
+
+                const user = data.user;
+
+                if (!user) {
+                    throw new Error("Unable to identify your account.");
+                }
+
+                // GET USER ROLE
+                const { data: profile, error: profileError } =
+                    await supabase
+                        .from("profiles")
+                        .select("role")
+                        .eq("id", user.id)
+                        .single();
+
+                if (profileError) throw profileError;
+
+                showMessage("Login successful! Opening dashboard...", true);
+
+                // REDIRECT ACCORDING TO ROLE
+                if (profile.role === "admin") {
+                    window.location.href = "./admin.html";
+                } else {
+                    window.location.href = "./student.html";
+                }
+
+            } catch (error) {
+                console.error("Login error:", error);
+
+                showMessage(
+                    error.message || "Login failed. Please try again."
+                );
+
+                loginButton.disabled = false;
+                loginButton.textContent = "Login";
+            }
+        });
     }
 
-    installPrompt = null;
+    /* =====================================
+       3. LOAD LEARNING MATERIALS / COURSES
+    ===================================== */
+
+    async function loadCourses() {
+        if (!courseList) return;
+
+        courseList.textContent = "Loading learning materials...";
+
+        try {
+            const { data, error } = await supabase
+                .from("lessons")
+                .select("id, title, topic, description, status")
+                .order("created_at", { ascending: false });
+
+            if (error) throw error;
+
+            courseList.replaceChildren();
+
+            if (!data || data.length === 0) {
+                courseList.textContent =
+                    "Learning materials will appear here when available.";
+                return;
+            }
+
+            data.forEach((lesson) => {
+                const card = document.createElement("article");
+                card.className = "course-card";
+
+                const title = document.createElement("h3");
+                title.textContent = lesson.title;
+
+                const topic = document.createElement("p");
+                topic.textContent = "Subject: " + lesson.topic;
+
+                const description = document.createElement("p");
+                description.textContent =
+                    lesson.description || "Explore this learning material.";
+
+                card.append(title, topic, description);
+                courseList.appendChild(card);
+            });
+
+        } catch (error) {
+            console.error("Courses error:", error);
+
+            courseList.textContent =
+                "Courses are temporarily unavailable.";
+        }
+    }
+
+    /* =====================================
+       4. LOAD ANNOUNCEMENTS
+    ===================================== */
+
+    async function loadAnnouncements() {
+        if (!announcementList) return;
+
+        announcementList.textContent = "Loading announcements...";
+
+        try {
+            const { data, error } = await supabase
+                .from("announcements")
+                .select("id, title, message, created_at")
+                .order("created_at", { ascending: false });
+
+            if (error) throw error;
+
+            announcementList.replaceChildren();
+
+            if (!data || data.length === 0) {
+                announcementList.textContent =
+                    "There are currently no announcements.";
+                return;
+            }
+
+            data.forEach((announcement) => {
+                const card = document.createElement("article");
+                card.className = "announcement-card";
+
+                const title = document.createElement("h3");
+                title.textContent = announcement.title;
+
+                const message = document.createElement("p");
+                message.textContent = announcement.message;
+
+                const date = document.createElement("small");
+
+                if (announcement.created_at) {
+                    date.textContent = new Date(
+                        announcement.created_at
+                    ).toLocaleDateString();
+                }
+
+                card.append(title, message, date);
+                announcementList.appendChild(card);
+            });
+
+        } catch (error) {
+            console.error("Announcements error:", error);
+
+            announcementList.textContent =
+                "Announcements are temporarily unavailable.";
+        }
+    }
+
+    /* =====================================
+       5. INSTALL APP
+    ===================================== */
+
+    let deferredInstallPrompt = null;
+
+    const installButtons = [
+        document.getElementById("installApp"),
+        document.getElementById("installAppBottom")
+    ].filter(Boolean);
+
+    function showInstallButtons(show) {
+        installButtons.forEach(button => {
+            button.hidden = !show;
+        });
+    }
+
+    showInstallButtons(false);
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+
+        deferredInstallPrompt = event;
+        showInstallButtons(true);
+    });
+
+    installButtons.forEach(button => {
+        button.addEventListener("click", async () => {
+
+            if (!deferredInstallPrompt) {
+                alert(
+                    "App installation is not currently available. " +
+                    "If the app is already installed, you can open it " +
+                    "from your phone's home screen."
+                );
+                return;
+            }
+
+            deferredInstallPrompt.prompt();
+
+            const choice = await deferredInstallPrompt.userChoice;
+
+            if (choice.outcome === "accepted") {
+                console.log("App installation accepted.");
+            } else {
+                console.log("App installation dismissed.");
+            }
+
+            deferredInstallPrompt = null;
+            showInstallButtons(false);
+        });
+    });
+
+    window.addEventListener("appinstalled", () => {
+        showInstallButtons(false);
+        console.log("MARTIN ICT LEARNING HUB installed.");
+    });
+
+    /* =====================================
+       6. REGISTER SERVICE WORKER
+    ===================================== */
+
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", async () => {
+            try {
+                await navigator.serviceWorker.register("./sw.js");
+                console.log("Service worker registered.");
+            } catch (error) {
+                console.error("Service worker error:", error);
+            }
+        });
+    }
+
+    /* =====================================
+       7. LOAD HOMEPAGE CONTENT
+    ===================================== */
+
+    loadCourses();
+    loadAnnouncements();
+
 });
 </script>
 
