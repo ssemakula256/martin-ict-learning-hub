@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MARTIN ICT LEARNING HUB</title>
+
+<meta name="description" content="MARTIN ICT LEARNING HUB - Learn, Practise, Create and Innovate.">
+
+<meta name="theme-color" content="#092b55">
+
+<link rel="manifest" href="./manifest.json">
+
+<style>
+:root {
+    --navy: #092b55;
+    --blue: #124b83;
+    --gold: #edbd48;
+    --light: #f2f6fc;
+    --white: #ffffff;
+    --text: #26384d;
+    --muted: #718096;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--white);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+a {
+    text-decoration: none;
+}
+
+button {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.container {
+    width: 92%;
+    max-width: 1200px;
+    margin: auto;
+}
+
+/* HEADER */
+
+header {
+    background: var(--navy);
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 3px 12px rgba(0,0,0,.15);
+}
+
+.navbar {
+    min-height: 76px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+    font-weight: bold;
+    min-width: 190px;
+}
+
+.brand-logo {
+    width: 45px;
+    height: 45px;
+    background: white;
+    color: var(--navy);
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.brand small {
+    display: block;
+    color: #cbd7e7;
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.nav-links a {
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.nav-links a:hover {
+    color: var(--gold);
+}
+
+.nav-login {
+    background: var(--gold);
+    color: var(--navy) !important;
+    padding: 11px 17px;
+    border-radius: 6px;
+}
+
+.menu-toggle {
+    display: none;
+    border: 0;
+    color: white;
+    background: transparent;
+    font-size: 27px;
+}
+
+/* HERO */
+
+.hero {
+    min-height: 540px;
+    background:
+        linear-gradient(100deg, rgba(5,27,56,.97), rgba(9,43,85,.72)),
+        url("https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1800&q=85")
+        center/cover no-repeat;
+
+    display: flex;
+    align-items: center;
+    color: white;
+}
+
+.hero-content {
+    max-width: 680px;
+    padding: 75px 0;
+}
+
+.eyebrow {
+    color: var(--gold);
+    letter-spacing: 3px;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.hero h1 {
+    font-size: clamp(35px, 6vw, 65px);
+    line-height: 1.12;
+    margin: 20px 0;
+}
+
+.hero h1 span {
+    color: var(--gold);
+}
+
+.hero p {
+    color: #e0e8f3;
+    font-size: 16px;
+    max-width: 620px;
+    margin-bottom: 25px;
+}
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 13px 20px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 13px;
+    border: 1px solid transparent;
+    transition: .2s;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn-gold {
+    background: var(--gold);
+    color: var(--navy);
+}
+
+.btn-outline {
+    color: white;
+    border-color: white;
+}
+
+.btn-white {
+    background: white;
+    color: var(--navy);
+}
+
+/* GENERAL SECTIONS */
+
+section {
+    padding: 85px 0;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.section-heading small {
+    color: var(--blue);
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.section-heading h2 {
+    color: var(--navy);
+    font-size: clamp(26px, 4vw, 38px);
+    margin: 8px 0;
+}
+
+.section-heading p {
+    color: var(--muted);
+    max-width: 650px;
+    margin: auto;
+    font-size: 14px;
+}
+
+/* ABOUT */
+
+.about {
+    background: var(--light);
+}
+
+.about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 45px;
+    align-items: center;
+}
+
+.about-image {
+    width: 100%;
+    height: 340px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.about-text h2 {
+    color: var(--navy);
+    font-size: 28px;
+    line-height: 1.3;
+    margin-bottom: 16px;
+}
+
+.about-text p {
+    color: var(--muted);
+    margin-bottom: 13px;
+    font-size: 14px;
+}
+
+/* ABOUT ME */
+
+.creator-card {
+    background: var(--light);
+    border-radius: 14px;
+    padding: 25px;
+    max-width: 850px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.creator-card img {
+    width: 190px;
+    height: 210px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.creator-card h3 {
+    color: var(--navy);
+    margin-bottom: 5px;
+}
+
+.creator-card p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+/* LEARNING */
+
+.learning {
+    background: white;
+}
+
+.learning-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.learning-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: white;
+    transition: .2s;
+}
+
+.learning-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,.08);
+}
+
+.learning-card img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+}
+
+.learning-card-content {
+    padding: 20px;
+}
+
+.learning-card h3 {
+    color: var(--navy);
+    margin-bottom: 8px;
+    font-size: 18px;
+}
+
+.learning-card p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* COURSES */
+
+.courses {
+    background: var(--light);
+}
+
+.course-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.course-card {
+    padding: 22px;
+    background: white;
+    border: 1px solid #e1e7ef;
+    border-radius: 10px;
+}
+
+.course-card h3 {
+    color: var(--navy);
+    margin-bottom: 8px;
+}
+
+.course-card p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* ANNOUNCEMENTS */
+
+.announcement-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.announcement-card {
+    padding: 22px;
+    background: var(--light);
+    border-radius: 10px;
+    border-left: 4px solid var(--gold);
+}
+
+.announcement-card h3 {
+    color: var(--navy);
+    margin-bottom: 8px;
+}
+
+.announcement-card p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* LOGIN */
+
+.login-section {
+    background: #eaf1fa;
+}
+
+.login-box {
+    width: 100%;
+    max-width: 530px;
+    margin: auto;
+    background: white;
+    border-radius: 15px;
+    padding: 35px;
+    box-shadow: 0 10px 35px rgba(0,0,0,.07);
+}
+
+.login-box h2 {
+    text-align: center;
+    color: var(--navy);
+    font-size: 27px;
+}
+
+.login-intro {
+    text-align: center;
+    color: var(--muted);
+    margin: 8px 0 25px;
+    font-size: 14px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    color: var(--text);
+    font-weight: bold;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ccd5df;
+    border-radius: 7px;
+    font-size: 15px;
+    outline: none;
+}
+
+.form-group input:focus {
+    border-color: var(--blue);
+}
+
+.login-button {
+    width: 100%;
+    background: var(--navy);
+    color: white;
+    padding: 15px;
+    border: 0;
+    border-radius: 7px;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.login-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.login-links {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 13px;
+}
+
+.login-links a {
+    display: block;
+    color: var(--blue);
+    font-weight: bold;
+    margin: 10px;
+}
+
+#loginMessage {
+    text-align: center;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+/* RESEARCH */
+
+.research {
+    background: white;
+}
+
+.research-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+}
+
+.research-card {
+    background: var(--light);
+    border: 1px solid #e2e8f0;
+    padding: 25px;
+    border-radius: 12px;
+}
+
+.research-card h3 {
+    color: var(--navy);
+    margin-bottom: 10px;
+}
+
+.research-card p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+
+.research-card a {
+    display: inline-block;
+    background: var(--navy);
+    color: white;
+    padding: 11px 17px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* FAQ */
+
+.faq {
+    background: #eaf1fa;
+}
+
+.faq-list {
+    max-width: 850px;
+    margin: auto;
+}
+
+.faq-item {
+    background: white;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    padding: 16px 20px;
+}
+
+.faq-item summary {
+    cursor: pointer;
+    font-weight: bold;
+    color: var(--navy);
+}
+
+.faq-item p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 12px;
+}
+
+/* CONTACT */
+
+.contact-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    max-width: 800px;
+    margin: auto;
+}
+
+.contact-card {
+    text-align: center;
+    background: white;
+    border: 1px solid #e1e7ef;
+    border-radius: 12px;
+    padding: 25px;
+}
+
+.contact-card h3 {
+    color: var(--navy);
+    margin-bottom: 8px;
+}
+
+.contact-card p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.contact-card a {
+    display: inline-block;
+    background: var(--navy);
+    color: white;
+    padding: 11px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* INSTALL APP */
+
+.install-section {
+    text-align: center;
+    background: var(--navy);
+    color: white;
+}
+
+.install-section h2 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.install-section p {
+    color: #cbd7e7;
+    margin-bottom: 20px;
+}
+
+#installAppBottom {
+    display: none;
+}
+
+/* FOOTER */
+
+footer {
+    background: #061d3a;
+    color: white;
+    text-align: center;
+    padding: 35px 15px;
+}
+
+footer h3 {
+    margin-bottom: 10px;
+}
+
+footer p {
+    color: #cbd7e7;
+    font-size: 12px;
+    margin: 5px 0;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media(max-width: 850px) {
+
+    .navbar {
+        min-height: 65px;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 65px;
+        left: 0;
+        width: 100%;
+        background: var(--navy);
+        padding: 20px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 17px;
+    }
+
+    .nav-links.active {
+        display: flex;
+    }
+
+    .nav-links a {
+        padding: 7px;
+    }
+
+    .about-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .learning-grid,
+    .course-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .announcement-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        min-height: 500px;
+    }
+
+    .creator-card {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .creator-card img {
+        width: 190px;
+    }
+}
+
+@media(max-width: 600px) {
+
+    section {
+        padding: 60px 0;
+    }
+
+    .hero-content {
+        padding: 65px 0;
+    }
+
+    .hero h1 {
+        font-size: 38px;
+    }
+
+    .hero p {
+        font-size: 14px;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hero-buttons .btn {
+        text-align: center;
+    }
+
+    .about-image {
+        height: 250px;
+    }
+
+    .research-grid,
+    .contact-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .login-box {
+        padding: 25px 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header>
+    <div class="container navbar">
+
+        <a href="#home" class="brand">
+            <div class="brand-logo">MIH</div>
+            <div>
+                MARTIN ICT
+                <small>LEARNING HUB</small>
+            </div>
+        </a>
+
+        <button class="menu-toggle" id="menuToggle"
+                aria-label="Open navigation menu">
+            ☰
+        </button>
+
+        <nav class="nav-links" id="navLinks">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#about-me">About Me</a>
+            <a href="#learning">Learning</a>
+            <a href="#research">Research</a>
+            <a href="#faq">FAQs</a>
+            <a href="#login" class="nav-login">Student Login</a>
+        </nav>
+
+    </div>
+</header>
+
+<!-- HERO -->
+
+<section class="hero" id="home">
+    <div class="container">
+
+        <div class="hero-content">
+
+            <div class="eyebrow">
+                Knowledge Today. Innovation Tomorrow.
+            </div>
+
+            <h1>
+                Welcome to<br>
+                <span>MARTIN ICT</span><br>
+                LEARNING HUB
+            </h1>
+
+            <p>
+                Discover technology, develop practical skills and explore
+                digital learning. Learn, practise, create and innovate in
+                a learning environment designed to help you grow.
+            </p>
+
+            <div class="hero-buttons">
+
+                <a href="#login" class="btn btn-gold">
+                    STUDENT LOGIN
+                </a>
+
+                <a href="./register.html" class="btn btn-outline">
+                    CREATE STUDENT ACCOUNT
+                </a>
+
+                <button id="installApp" class="btn btn-white" hidden>
+                    INSTALL APP
+                </button>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ABOUT -->
+
+<section class="about" id="about">
+
+    <div class="container about-grid">
+
+        <img
+            class="about-image"
+            src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1000&q=85"
+            alt="Students learning together">
+
+        <div class="about-text">
+
+            <div class="eyebrow">ABOUT THE PLATFORM</div>
+
+            <h2>A New Way to Learn, Explore and Create</h2>
+
+            <p>
+                MARTIN ICT LEARNING HUB is a digital learning environment
+                created to support students in developing knowledge and
+                practical technology skills.
+            </p>
+
+            <p>
+                Explore learning materials, participate in online lessons,
+                communicate with other learners and discover new ideas
+                through research.
+            </p>
+
+            <p>
+                Our goal is to encourage creativity, independent learning
+                and responsible use of technology.
+            </p>
+
+            <a href="#learning" class="btn btn-gold">
+                EXPLORE LEARNING
+            </a>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- ABOUT ME -->
+
+<section id="about-me">
+
+    <div class="container">
+
+        <div class="section-heading">
+            <small>MEET THE CREATOR</small>
+            <h2>About Me</h2>
+            <p>
+                A little introduction to the person behind this learning
+                platform.
+            </p>
+        </div>
+
+        <div class="creator-card">
+
+            <img
+                src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=600&q=85"
+                alt="Technology and learning">
+
+            <div>
+                <h3>Ssemakula Martin</h3>
+
+                <strong style="color:#37638c;font-size:13px;">
+                    Student at Archbishop Kiwanuka
+                </strong>
+
+                <p>
+                    I am Ssemakula Martin, a student at Archbishop
+                    Kiwanuka with a strong interest in Information and
+                    Communication Technology, computer programming
+                    and digital innovation.
+                </p>
+
+                <p>
+                    MARTIN ICT LEARNING HUB is designed to make digital
+                    learning and technology knowledge more accessible.
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- LEARNING -->
+
+<section class="learning" id="learning">
+
+    <div class="container">
+
+        <div class="section-heading">
+            <small>LEARNING ENVIRONMENT</small>
+            <h2>Explore Your Learning Opportunities</h2>
+            <p>
+                Access digital learning experiences that help you build
+                knowledge and improve your skills.
+            </p>
+        </div>
+
+        <div class="learning-grid">
+
+            <article class="learning-card">
+                <img
+                    src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=85"
+                    alt="Online computer lessons">
+
+                <div class="learning-card-content">
+                    <h3>Online Lessons</h3>
+                    <p>
+                        Access lessons and learning sessions prepared
+                        to support your studies.
+                    </p>
+                </div>
+            </article>
+
+            <article class="learning-card">
+                <img
+                    src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=800&q=85"
+                    alt="Books and study materials">
+
+                <div class="learning-card-content">
+                    <h3>Study Materials</h3>
+                    <p>
+                        Read and download available learning resources
+                        to support your studies.
+                    </p>
+                </div>
+            </article>
+
+            <article class="learning-card">
+                <img
+                    src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=85"
+                    alt="Students working together">
+
+                <div class="learning-card-content">
+                    <h3>Digital Communication</h3>
+                    <p>
+                        Participate in learning discussions,
+                        announcements and student communication.
+                    </p>
+                </div>
+            </article>
+
+        </div>
+    </div>
+</section>
+
+<!-- AVAILABLE COURSES -->
+
+<section class="courses">
+
+    <div class="container">
+
+        <div class="section-heading">
+            <small>LEARNING MATERIALS</small>
+            <h2>Available Learning Lessons</h2>
+            <p>
+                Explore lessons published by the platform administrator.
+            </p>
+        </div>
+
+        <div class="course-grid" id="courseList">
+            <p>Loading available lessons...</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- ANNOUNCEMENTS -->
+
+<section id="announcements">
+
+    <div class="container">
+
+        <div class="section-heading">
+            <small>STAY INFORMED</small>
+            <h2>Latest Announcements</h2>
+            <p>Receive important learning updates.</p>
+        </div>
+
+        <div class="announcement-grid" id="announcementList">
+            <p>Loading announcements...</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- LOGIN -->
+
+<section class="login-section" id="login">
+
+    <div class="container">
+
+        <div class="login-box">
+
+            <h2>Welcome Back</h2>
+
+            <p class="login-intro">
+                Sign in to access your learning dashboard.
+            </p>
+
+            <form id="loginForm">
+
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="loginEmail"
+                        placeholder="Enter your email address"
+                        autocomplete="username"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+
+                    <input
+                        type="password"
+                        id="loginPassword"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required>
+                </div>
+
+                <button
+                    type="submit"
+                    class="login-button"
+                    id="loginButton">
+                    LOGIN TO LEARNING HUB
+                </button>
+
+                <p id="loginMessage" role="status"></p>
+
+            </form>
+
+            <div class="login-links">
+
+                <a href="./reset.html">Forgot Password?</a>
+
+                <p>
+                    New student?
+                    <a href="./register.html" style="display:inline;">
+                        CREATE STUDENT ACCOUNT
+                    </a>
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- RESEARCH CENTRE -->
+
+<section class="research" id="research">
+
+    <div class="container">
+
+        <div class="section-heading">
+            <small>DISCOVER MORE</small>
+            <h2>Research Centre</h2>
+            <p>
+                Explore digital tools and discover new information
+                to support your learning.
+            </p>
+        </div>
+
+        <div class="research-grid">
+
+            <article class="research-card">
+
+                <h3>ChatGPT Research Assistant</h3>
+
+                <p>
+                    Explore explanations, understand difficult topics,
+                    brainstorm ideas and improve your learning
+                    through guided research.
+                </p>
+
+                <a href="https://chatgpt.com/" target="_blank"
+                   rel="noopener noreferrer">
+                    OPEN CHATGPT
+                </a>
+
+            </article>
+
+            <article class="research-card">
+
+                <h3>Google Gemini</h3>
+
+                <p>
+                    Explore another AI learning assistant for research,
+                    explanations, ideas and educational discovery.
+                </p>
+
+                <a href="https://gemini.google.com/" target="_blank"
+                   rel="noopener noreferrer">
+                    OPEN GEMINI
+                </a>
+
+            </article>
+
+        </div>
+    </div>
+</section>
+
+<!-- FAQ -->
+
+<section class="faq" id="faq">
+
+    <div class="container">
+
+        <div class="section-heading">
+            <small>HELP AND SUPPORT</small>
+            <h2>Frequently Asked Questions</h2>
+            <p>
+                Need assistance? Find answers or contact the platform owner.
+            </p>
+        </div>
+
+        <div class="faq-list">
+
+            <details class="faq-item">
+                <summary>How do I create a student account?</summary>
+                <p>
+                    Select Create Student Account on the homepage,
+                    enter your information and follow the registration
+                    instructions.
+                </p>
+            </details>
+
+            <details class="faq-item">
+                <summary>How do I access my learning materials?</summary>
+                <p>
+                    Sign in using your student account and open your
+                    Student Dashboard. Select your available lessons.
+                </p>
+            </details>
+
+            <details class="faq-item">
+                <summary>What should I do if I forget my password?</summary>
+                <p>
+                    Select Forgot Password on the login section and
+                    follow the password reset instructions.
+                </p>
+            </details>
+
+            <details class="faq-item">
+                <summary>How can I contact Ssemakula Martin?</summary>
+                <p>
+                    Use the WhatsApp or telephone support buttons
+                    in the contact section.
+                </p>
+            </details>
+
+            <details class="faq-item">
+                <summary>How do I install MARTIN ICT LEARNING HUB?</summary>
+                <p>
+                    On a supported browser, use the Install App button
+                    when it becomes available.
+                </p>
+            </details>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- CONTACT -->
+
+<section id="contact">
+
+    <div class="container">
+
+        <div class="section-heading">
+            <small>WE ARE HERE TO HELP</small>
+            <h2>Contact and Support</h2>
+            <p>
+                Contact the platform owner for assistance and enquiries.
+            </p>
+        </div>
+
+        <div class="contact-grid">
+
+            <div class="contact-card">
+                <h3>WhatsApp Support</h3>
+                <p>
+                    Send a question or request assistance through WhatsApp.
+                </p>
+
+                <a href="https://wa.me/256747902522"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    WHATSAPP: 0747902522
+                </a>
+            </div>
+
+            <div class="contact-card">
+                <h3>MTN Call Contact</h3>
+                <p>
+                    Call for assistance or enquiries.
+                </p>
+
+                <a href="tel:0394845357">
+                    CALL: 0394845357
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- INSTALL APP -->
+
+<section class="install-section">
+
+    <div class="container">
+
+        <h2>Take Your Learning Hub With You</h2>
+
+        <p>
+            Install MARTIN ICT LEARNING HUB on a supported device
+            for convenient access.
+        </p>
+
+        <button id="installAppBottom" class="btn btn-gold">
+            INSTALL MARTIN ICT APP
+        </button>
+
+    </div>
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+
+    <h3>MARTIN ICT LEARNING HUB</h3>
+
+    <p>Learn • Practise • Create • Innovate</p>
+
+    <p>
+        A digital environment for knowledge, technology and innovation.
+    </p>
+
+    <p>Website created by Ssemakula Martin.</p>
+
+    <p>
+        &copy; 2026 MARTIN ICT LEARNING HUB.
+        All rights reserved.
+    </p>
+
+</footer>
+
+<!-- =================================
+     JAVASCRIPT INSIDE INDEX.HTML
+================================= -->
+
+<script type="module">
+
+import { supabase } from "./supabase.js";
+
+/* MOBILE NAVIGATION */
+
+const menuToggle = document.getElementById("menuToggle");
+const navLinks = document.getElementById("navLinks");
+
+menuToggle.addEventListener("click", () => {
+    navLinks.classList.toggle("active");
+});
+
+navLinks.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => {
+        navLinks.classList.remove("active");
+    });
+});
+
+
+/* LOGIN ELEMENTS */
+
+const loginForm = document.getElementById("loginForm");
+const loginEmail = document.getElementById("loginEmail");
+const loginPassword = document.getElementById("loginPassword");
+const loginButton = document.getElementById("loginButton");
+const loginMessage = document.getElementById("loginMessage");
+
+
+function showLoginMessage(message, success = false) {
+    loginMessage.textContent = message;
+    loginMessage.style.color = success ? "green" : "red";
+}
+
+
+/* STUDENT AND ADMIN LOGIN */
+
+loginForm.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    const email = loginEmail.value.trim();
+    const password = loginPassword.value;
+
+    if (!email || !password) {
+        showLoginMessage("Please enter your email and password.");
+        return;
+    }
+
+    loginButton.disabled = true;
+    loginButton.textContent = "SIGNING IN...";
+
+    try {
+
+        const { data, error } =
+            await supabase.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data.user) {
+            throw new Error("Account could not be identified.");
+        }
+
+        const { data: profile, error: profileError } =
+            await supabase
+                .from("profiles")
+                .select("role")
+                .eq("id", data.user.id)
+                .single();
+
+        if (profileError) {
+            throw profileError;
+        }
+
+        showLoginMessage(
+            "Login successful. Opening your dashboard...",
+            true
+        );
+
+        if (profile.role === "admin") {
+
+            window.location.href = "./admin.html";
+
+        } else if (profile.role === "student") {
+
+            window.location.href = "./student.html";
+
+        } else {
+
+            await supabase.auth.signOut();
+
+            throw new Error(
+                "Your account does not have an approved dashboard role."
+            );
+        }
+
+    } catch (error) {
+
+        console.error("Login error:", error);
+
+        showLoginMessage(
+            error.message || "Login failed. Please try again."
+        );
+
+        loginButton.disabled = false;
+        loginButton.textContent = "LOGIN TO LEARNING HUB";
+    }
+
+});
+
+
+/* LOAD AVAILABLE LESSONS */
+
+async function loadCourses() {
+
+    const courseList = document.getElementById("courseList");
+
+    try {
+
+        const { data, error } = await supabase
+            .from("lessons")
+            .select("id, title, topic, description, status")
+            .in("status", ["active", "published"])
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        courseList.replaceChildren();
+
+        if (!data || data.length === 0) {
+
+            courseList.textContent =
+                "New learning lessons will appear here when published.";
+
+            return;
+        }
+
+        data.forEach(lesson => {
+
+            const card = document.createElement("article");
+            card.className = "course-card";
+
+            const title = document.createElement("h3");
+            title.textContent = lesson.title;
+
+            const topic = document.createElement("p");
+            topic.textContent = "Subject: " + lesson.topic;
+
+            const description = document.createElement("p");
+            description.textContent =
+                lesson.description || "Explore this learning lesson.";
+
+            card.append(title, topic, description);
+            courseList.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error("Lesson loading error:", error);
+
+        courseList.textContent =
+            "Learning lessons are temporarily unavailable.";
+
+    }
+}
+
+
+/* LOAD ANNOUNCEMENTS */
+
+async function loadAnnouncements() {
+
+    const announcementList =
+        document.getElementById("announcementList");
+
+    try {
+
+        const { data, error } = await supabase
+            .from("announcements")
+            .select("id, title, message, created_at")
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        announcementList.replaceChildren();
+
+        if (!data || data.length === 0) {
+
+            announcementList.textContent =
+                "There are currently no announcements.";
+
+            return;
+        }
+
+        data.forEach(announcement => {
+
+            const card = document.createElement("article");
+            card.className = "announcement-card";
+
+            const title = document.createElement("h3");
+            title.textContent = announcement.title;
+
+            const message = document.createElement("p");
+            message.textContent = announcement.message;
+
+            const date = document.createElement("small");
+
+            if (announcement.created_at) {
+                date.textContent = new Date(
+                    announcement.created_at
+                ).toLocaleDateString();
+            }
+
+            card.append(title, message, date);
+            announcementList.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error("Announcement loading error:", error);
+
+        announcementList.textContent =
+            "Announcements are temporarily unavailable.";
+
+    }
+
+}
+
+
+/* INSTALL APP */
+
+let deferredInstallPrompt = null;
+
+const installButtons = [
+    document.getElementById("installApp"),
+    document.getElementById("installAppBottom")
+];
+
+function displayInstallButtons(show) {
+
+    installButtons.forEach(button => {
+        button.hidden = !show;
+        button.style.display = show ? "inline-block" : "none";
+    });
+
+}
+
+displayInstallButtons(false);
+
+
+window.addEventListener("beforeinstallprompt", event => {
+
+    event.preventDefault();
+
+    deferredInstallPrompt = event;
+
+    displayInstallButtons(true);
+
+});
+
+
+installButtons.forEach(button => {
+
+    button.addEventListener("click", async () => {
+
+        if (!deferredInstallPrompt) {
+
+            alert(
+                "Installation is not currently available on this browser."
+            );
+
+            return;
+        }
+
+        deferredInstallPrompt.prompt();
+
+        const result = await deferredInstallPrompt.userChoice;
+
+        console.log("Installation result:", result.outcome);
+
+        deferredInstallPrompt = null;
+
+        displayInstallButtons(false);
+
+    });
+
+});
+
+
+window.addEventListener("appinstalled", () => {
+
+    deferredInstallPrompt = null;
+
+    displayInstallButtons(false);
+
+    console.log("MARTIN ICT LEARNING HUB installed successfully.");
+
+});
+
+
+/* SERVICE WORKER */
+
+if ("serviceWorker" in navigator) {
+
+    window.addEventListener("load", async () => {
+
+        try {
+
+            await navigator.serviceWorker.register("./sw.js");
+
+            console.log("Service worker registered successfully.");
+
+        } catch (error) {
+
+            console.error("Service worker registration failed:", error);
+
+        }
+
+    });
+
+}
+
+
+/* START HOMEPAGE DATA */
+
+loadCourses();
+loadAnnouncements();
+
+</script>
+
+</body>
+</html>
