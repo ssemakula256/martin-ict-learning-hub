@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MARTIN ICT LEARNING HUB</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #102a43;
+    color: white;
+    padding: 25px 15px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #cbd5e1;
+}
+
+nav {
+    background: #164e75;
+    padding: 13px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 8px;
+    font-weight: bold;
+}
+
+.hero {
+    text-align: center;
+    padding: 45px 15px;
+    background: white;
+}
+
+.hero h2 {
+    color: #102a43;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    max-width: 650px;
+    margin: auto;
+    line-height: 1.7;
+}
+
+.container {
+    max-width: 430px;
+    margin: 30px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 3px 15px #00000012;
+}
+
+.container h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #102a43;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    background: #164e75;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #102a43;
+}
+
+.links {
+    text-align: center;
+    margin-top: 18px;
+}
+
+.links a {
+    display: block;
+    color: #164e75;
+    margin: 12px;
+    text-decoration: none;
+}
+
+#message {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+    padding: 25px;
+}
+
+.feature {
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.feature h3 {
+    color: #164e75;
+    margin-bottom: 10px;
+}
+
+footer {
+    background: #102a43;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>MARTIN ICT LEARNING HUB</h1>
+    <p>Learn • Practise • Create • Innovate</p>
+</header>
+
+<nav>
+    <a href="#home">Home</a>
+    <a href="#features">Learning</a>
+    <a href="#login">Login</a>
+</nav>
+
+<section class="hero" id="home">
+    <h2>Welcome to Martin ICT Learning Hub</h2>
+
+    <p>
+        A digital learning environment designed to help
+        students develop computer skills, explore technology,
+        access learning materials and participate in online lessons.
+    </p>
+</section>
+
+<section class="features" id="features">
+
+    <div class="feature">
+        <h3>Online Lessons</h3>
+        <p>Access organised lessons and learning topics.</p>
+    </div>
+
+    <div class="feature">
+        <h3>Study Materials</h3>
+        <p>Access educational documents and resources.</p>
+    </div>
+
+    <div class="feature">
+        <h3>Announcements</h3>
+        <p>Receive important learning updates.</p>
+    </div>
+
+    <div class="feature">
+        <h3>Digital Learning</h3>
+        <p>Develop practical ICT and programming skills.</p>
+    </div>
+
+</section>
+
+<section class="container" id="login">
+
+    <h2>Account Login</h2>
+
+    <form id="loginForm">
+
+        <input
+            type="email"
+            id="email"
+            placeholder="Email address"
+            required
+        >
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Password"
+            required
+        >
+
+        <button type="submit">Login</button>
+
+    </form>
+
+    <div class="links">
+        <a href="reset.html">Forgot Password?</a>
+        <a href="register.html">Create Student Account</a>
+    </div>
+
+    <p id="message"></p>
+
+</section>
+
+<footer>
+    <p>© 2026 MARTIN ICT LEARNING HUB</p>
+    <p>Digital Learning and Innovation</p>
+</footer>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+const loginForm = document.getElementById('loginForm');
+const message = document.getElementById('message');
+
+loginForm.addEventListener('submit', async function(event) {
+
+    event.preventDefault();
+
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    message.textContent = 'Signing in...';
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('full_name, role')
+        .eq('id', data.user.id)
+        .single();
+
+    if (profileError || !profile) {
+        message.textContent =
+            'Your account profile could not be found. Contact an administrator.';
+        await supabase.auth.signOut();
+        return;
+    }
+
+    if (profile.role === 'admin') {
+        window.location.href = 'admin.html';
+    } else {
+        window.location.href = 'student.html';
+    }
+
+});
+
+</script>
+
+</body>
+  </html>
