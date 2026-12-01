@@ -1,0 +1,592 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#082b59">
+<title>Student Dashboard | MARTIN ICT LEARNING HUB</title><style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #172b45;
+}
+
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    background: #082b59;
+    color: white;
+    position: fixed;
+    left: 0;
+    top: 0;
+    padding: 25px 16px;
+    overflow-y: auto;
+}
+
+.logo {
+    font-size: 19px;
+    font-weight: bold;
+    line-height: 1.5;
+    padding: 5px 10px 28px;
+    border-bottom: 1px solid #345477;
+}
+
+.sidebar nav {
+    margin-top: 25px;
+}
+
+.sidebar nav a {
+    display: block;
+    text-decoration: none;
+    color: #dbeafe;
+    padding: 14px;
+    margin-bottom: 7px;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background: #174b85;
+    color: white;
+}
+
+.sidebar .logout {
+    margin-top: 25px;
+    background: #9f3030;
+    color: white;
+    border: none;
+    width: 100%;
+    padding: 13px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.main {
+    margin-left: 250px;
+    padding: 25px;
+}
+
+.topbar {
+    background: white;
+    padding: 17px 22px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.04);
+}
+
+.topbar button {
+    border: none;
+    background: #082b59;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.welcome {
+    background: linear-gradient(120deg, #082b59, #1762a5);
+    color: white;
+    padding: 32px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.welcome h1 {
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+
+.welcome p {
+    line-height: 1.7;
+    color: #e2edff;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    border-radius: 10px;
+    padding: 22px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.04);
+}
+
+.card h3 {
+    color: #082b59;
+    margin-bottom: 12px;
+}
+
+.card .number {
+    font-size: 28px;
+    font-weight: bold;
+    color: #1762a5;
+}
+
+.section {
+    background: white;
+    padding: 23px;
+    border-radius: 10px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.04);
+}
+
+.section h2 {
+    color: #082b59;
+    margin-bottom: 17px;
+    font-size: 20px;
+}
+
+.item {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 15px 0;
+}
+
+.item:last-child {
+    border-bottom: none;
+}
+
+.item h3 {
+    margin-bottom: 7px;
+    color: #174b85;
+}
+
+.item p {
+    color: #64748b;
+    line-height: 1.6;
+    margin-bottom: 9px;
+}
+
+.item a {
+    display: inline-block;
+    background: #0b4b91;
+    color: white;
+    padding: 9px 13px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.chat-card {
+    background: #eaf2fc;
+    border-left: 5px solid #1762a5;
+}
+
+.chat-card p {
+    margin-bottom: 15px;
+    color: #475569;
+    line-height: 1.6;
+}
+
+.chat-card a {
+    display: inline-block;
+    background: #082b59;
+    color: white;
+    text-decoration: none;
+    padding: 12px 18px;
+    border-radius: 6px;
+}
+
+.empty {
+    color: #64748b;
+    padding: 15px 0;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+#message {
+    margin-bottom: 15px;
+    color: #16803d;
+}
+
+@media(max-width: 900px) {
+    .sidebar {
+        width: 210px;
+    }
+
+    .main {
+        margin-left: 210px;
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 650px) {
+    .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+    }
+
+    .sidebar nav {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 5px;
+    }
+
+    .sidebar nav a {
+        margin: 0;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 15px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome {
+        padding: 23px;
+    }
+
+    .welcome h1 {
+        font-size: 23px;
+    }
+}
+</style></head><body><aside class="sidebar"><div class="logo">
+    MARTIN ICT<br>
+    LEARNING HUB
+</div>
+
+<nav>
+    <a href="#dashboard" class="active">Dashboard</a>
+    <a href="#courses">My Lessons</a>
+    <a href="#materials">Learning Materials</a>
+    <a href="#announcements">Announcements</a>
+    <a href="./chat.html">Communication Centre</a>
+    <a href="#profile">My Profile</a>
+    <a href="#research">Research Centre</a>
+</nav>
+
+<button class="logout" id="logoutButton">Log Out</button>
+
+</aside><main class="main"><div class="topbar">
+    <div>
+        <strong>Student Portal</strong>
+        <p id="studentEmail" style="font-size:13px;color:#64748b;margin-top:5px">
+            Loading profile...
+        </p>
+    </div>
+
+    <button onclick="location.href='./chat.html'">
+        Open Chat
+    </button>
+</div>
+
+<section class="welcome" id="dashboard">
+    <h1>Welcome, <span id="studentName">Student</span></h1>
+    <p>
+        Welcome to your digital learning environment.
+        Access your lessons, learning materials, announcements
+        and communication centre from one place.
+    </p>
+</section>
+
+<div id="message"></div>
+
+<section class="grid">
+
+    <div class="card">
+        <h3>Available Lessons</h3>
+        <div class="number" id="lessonCount">0</div>
+    </div>
+
+    <div class="card">
+        <h3>Announcements</h3>
+        <div class="number" id="announcementCount">0</div>
+    </div>
+
+    <div class="card">
+        <h3>Learning Materials</h3>
+        <div class="number" id="materialCount">0</div>
+    </div>
+
+</section>
+
+<section class="section" id="courses">
+    <h2>My Lessons</h2>
+    <div id="lessonList">
+        <p class="empty">Loading lessons...</p>
+    </div>
+</section>
+
+<section class="section" id="materials">
+    <h2>Learning Materials</h2>
+    <div id="materialList">
+        <p class="empty">Loading materials...</p>
+    </div>
+</section>
+
+<section class="section" id="announcements">
+    <h2>Latest Announcements</h2>
+    <div id="announcementList">
+        <p class="empty">Loading announcements...</p>
+    </div>
+</section>
+
+<section class="section chat-card">
+    <h2>Communication Centre</h2>
+    <p>
+        Communicate with the learning community through the
+        MARTIN ICT LEARNING HUB chat system.
+    </p>
+    <a href="./chat.html">Enter Communication Centre</a>
+</section>
+
+<section class="section" id="profile">
+    <h2>My Profile</h2>
+    <p><strong>Name:</strong> <span id="profileName">Loading...</span></p>
+    <p style="margin-top:10px">
+        <strong>Email:</strong> <span id="profileEmail">Loading...</span>
+    </p>
+    <p style="margin-top:10px">
+        <strong>Account type:</strong> Student
+    </p>
+</section>
+
+<section class="section" id="research">
+    <h2>Research Centre</h2>
+    <div class="item">
+        <h3>ChatGPT</h3>
+        <p>Explore topics, ask questions and get learning assistance.</p>
+        <a href="https://chatgpt.com/" target="_blank" rel="noopener">
+            Open ChatGPT
+        </a>
+    </div>
+
+    <div class="item">
+        <h3>Google Gemini</h3>
+        <p>Explore another AI-powered learning assistant.</p>
+        <a href="https://gemini.google.com/" target="_blank" rel="noopener">
+            Open Gemini
+        </a>
+    </div>
+</section>
+
+<footer>
+    © 2026 MARTIN ICT LEARNING HUB. All rights reserved.
+</footer>
+
+</main><script type="module">
+import { supabase } from './supabase.js';
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+
+function showError(text) {
+    $('message').textContent = text;
+    $('message').style.color = '#b91c1c';
+}
+
+function addItem(container, title, description, buttonText, url) {
+    const article = document.createElement('article');
+    article.className = 'item';
+
+    const heading = document.createElement('h3');
+    heading.textContent = title || 'Untitled';
+
+    const paragraph = document.createElement('p');
+    paragraph.textContent = description || '';
+
+    article.append(heading, paragraph);
+
+    if (url) {
+        const link = document.createElement('a');
+        link.href = url;
+        link.textContent = buttonText || 'Open';
+        link.target = '_blank';
+        link.rel = 'noopener';
+        article.appendChild(link);
+    }
+
+    container.appendChild(article);
+}
+
+async function checkStudent() {
+    const { data: { user }, error } = await supabase.auth.getUser();
+
+    if (error || !user) {
+        location.href = './index.html';
+        return false;
+    }
+
+    currentUser = user;
+
+    const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('email,role')
+        .eq('id', user.id)
+        .single();
+
+    if (profileError || !profile) {
+        showError('Could not load your student profile.');
+        return false;
+    }
+
+    if (profile.role === 'admin' || profile.role === 'administrator') {
+        location.href = './admin.html';
+        return false;
+    }
+
+    if (profile.role !== 'student') {
+        await supabase.auth.signOut();
+        location.href = './index.html';
+        return false;
+    }
+
+    const name =
+        user.user_metadata?.full_name ||
+        user.user_metadata?.name ||
+        profile.email ||
+        'Student';
+
+    $('studentName').textContent = name;
+    $('studentEmail').textContent = profile.email || user.email;
+    $('profileName').textContent = name;
+    $('profileEmail').textContent = profile.email || user.email;
+
+    return true;
+}
+
+async function loadLessons() {
+    const { data, error } = await supabase
+        .from('lessons')
+        .select('id,title,topic,description,status,created_at')
+        .in('status', ['active', 'published'])
+        .order('created_at', { ascending: false });
+
+    if (error) {
+        $('lessonList').textContent = 'Unable to load lessons.';
+        return;
+    }
+
+    $('lessonCount').textContent = data.length;
+    $('lessonList').innerHTML = '';
+
+    if (!data.length) {
+        $('lessonList').textContent = 'No lessons are available yet.';
+        return;
+    }
+
+    data.forEach(lesson => {
+        addItem(
+            $('lessonList'),
+            lesson.title,
+            (lesson.topic || '') + ' — ' + (lesson.description || ''),
+            'View lesson materials',
+            '#materials'
+        );
+    });
+}
+
+async function loadAnnouncements() {
+    const { data, error } = await supabase
+        .from('announcements')
+        .select('id,title,message,created_at')
+        .order('created_at', { ascending: false })
+        .limit(20);
+
+    if (error) {
+        $('announcementList').textContent =
+            'Unable to load announcements.';
+        return;
+    }
+
+    $('announcementCount').textContent = data.length;
+    $('announcementList').innerHTML = '';
+
+    if (!data.length) {
+        $('announcementList').textContent =
+            'There are no announcements yet.';
+        return;
+    }
+
+    data.forEach(item => {
+        addItem(
+            $('announcementList'),
+            item.title,
+            item.message + ' — ' +
+            new Date(item.created_at).toLocaleString()
+        );
+    });
+}
+
+async function loadMaterials() {
+    const { data, error } = await supabase
+        .from('materials')
+        .select('id,lesson_id,original_name,stored_name,file_type,uploaded_at')
+        .order('uploaded_at', { ascending: false })
+        .limit(100);
+
+    if (error) {
+        $('materialList').textContent =
+            'Unable to load learning materials.';
+        return;
+    }
+
+    $('materialCount').textContent = data.length;
+    $('materialList').innerHTML = '';
+
+    if (!data.length) {
+        $('materialList').textContent =
+            'No learning materials have been uploaded yet.';
+        return;
+    }
+
+    for (const material of data) {
+        const { data: signed, error: signedError } =
+            await supabase.storage
+                .from('lesson-recordings')
+                .createSignedUrl(material.stored_name, 3600, {
+                    download: material.original_name
+                });
+
+        addItem(
+            $('materialList'),
+            material.original_name,
+            'File type: ' + material.file_type,
+            signedError ? '' : 'Download material',
+            signedError ? '' : signed.signedUrl
+        );
+    }
+}
+
+async function logout() {
+    await supabase.auth.signOut();
+    location.href = './index.html';
+}
+
+$('logoutButton').addEventListener('click', logout);
+
+if (await checkStudent()) {
+    await Promise.all([
+        loadLessons(),
+        loadAnnouncements(),
+        loadMaterials()
+    ]);
+}
+</script></body>
+</html>
