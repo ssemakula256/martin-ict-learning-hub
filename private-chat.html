@@ -562,8 +562,72 @@ function displayMessage(message, memberMap) {
             message.sender_id === currentUser.id ? "You" : "Member"
     };
 
-    const isMine = message.sender_id === currentUser.id;
+      };
+
+      const isMine = message.sender_id === currentUser.id;
 
     const box = document.createElement("div");
 
-    box.className
+    box.className = "message" + (isMine ? " mine" : "");
+
+    const senderName = isMine
+        ? "You"
+        : sender.display_name;
+
+    box.innerHTML = `
+        <strong>${escapeHTML(senderName)}</strong>
+        <p>${escapeHTML(message.message)}</p>
+        <time>${escapeHTML(formatTime(message.created_at))}</time>
+    `;
+
+    messagesBox.appendChild(box);
+
+    scrollMessages();
+}
+
+function scrollMessages() {
+    messagesBox.scrollTop = messagesBox.scrollHeight;
+}
+
+sendForm.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const message = messageInput.value.trim();
+
+    if (!message || !activeConversation) return;
+
+    sendButton.disabled = true;
+
+    const { error } = await supabase
+        .from("private_messages")
+        .insert({
+            conversation_id: activeConversation,
+            sender_id: currentUser.id,
+            message: message
+        });
+
+    if (error) {
+        statusBox.textContent = "Message could not be sent.";
+        console.error(error);
+    } else {
+        messageInput.value = "";
+        statusBox.textContent = "Message sent.";
+    }
+
+    sendButton.disabled = false;
+    messageInput.focus();
+});
+
+memberSearch.addEventListener("input", () => {
+    clearTimeout(window.searchTimer);
+
+    window.searchTimer = setTimeout(searchMembers, 400);
+});
+
+start();
+
+</script>
+
+</body>
+</html>
