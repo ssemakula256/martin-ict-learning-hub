@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upload Learning Materials | MARTIN ICT LEARNING HUB</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f6fa;
+    color: #263445;
+}
+
+header {
+    background: #102b50;
+    color: white;
+    padding: 22px;
+}
+
+header h1 {
+    font-size: 22px;
+    margin-bottom: 6px;
+}
+
+nav {
+    background: white;
+    padding: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #102b50;
+    background: #eaf0f8;
+    padding: 11px 15px;
+    border-radius: 5px;
+}
+
+.container {
+    max-width: 750px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px #00000012;
+}
+
+h2 {
+    color: #102b50;
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+button {
+    width: 100%;
+    background: #1769aa;
+    color: white;
+    border: none;
+    padding: 14px;
+    margin-top: 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#message {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 5px;
+    display: none;
+    overflow-wrap: anywhere;
+}
+
+.success {
+    background: #e5f7eb;
+    color: #176b35;
+}
+
+.error {
+    background: #fde8e7;
+    color: #a51d18;
+}
+
+footer {
+    text-align: center;
+    background: #102b50;
+    color: white;
+    padding: 20px;
+    margin-top: 40px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>MARTIN ICT LEARNING HUB</h1>
+    <p>Learning Materials Upload Centre</p>
+</header>
+
+<nav>
+    <a href="admin.html">Admin Dashboard</a>
+    <a href="student.html">Student Dashboard</a>
+    <a href="index.html">Home</a>
+</nav>
+
+<div class="container">
+
+<div class="card">
+
+<h2>Upload Learning Materials</h2>
+
+<form id="uploadForm">
+
+<label>Select Lesson</label>
+<select id="lessonId" required>
+    <option value="">Loading lessons...</option>
+</select>
+
+<label>Select File</label>
+<input
+    type="file"
+    id="file"
+    required
+>
+
+<button type="submit" id="uploadButton">
+    Upload Material
+</button>
+
+</form>
+
+<div id="message"></div>
+
+</div>
+</div>
+
+<footer>
+    MARTIN ICT LEARNING HUB
+</footer>
+
+<script type="module">
+import { supabase } from './supabase.js';
+
+const lessonSelect = document.getElementById('lessonId');
+const uploadForm = document.getElementById('uploadForm');
+const uploadButton = document.getElementById('uploadButton');
+const message = document.getElementById('message');
+
+function showMessage(text, type) {
+    message.textContent = text;
+    message.className = type;
+    message.style.display = 'block';
+}
+
+async function initialize() {
+
+    const { data: { user }, error } =
+        await supabase.auth.getUser();
+
+    if (error || !user) {
+        window.location.href = 'index.html';
+        return;
+    }
+
+    const { data: profile, error: profileError } =
+        await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', user.id)
+            .single();
+
+    if (profileError || profile?.role !== 'admin') {
+        alert('Administrator access required.');
+        window.location.href = 'index.html';
+        return;
+    }
+
+    await loadLessons();
+}
+
+async function loadLessons() {
+
+    const { data, error } = await supabase
+        .from('lessons')
+        .select('id,title,topic')
+        .order('id');
+
+    if (error) {
+        lessonSelect.innerHTML =
+            '<option value="">Could not load lessons</option>';
+        showMessage(error.message, 'error');
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        lessonSelect.innerHTML =
+            '<option value="">No lessons available</option>';
+        return;
+    }
+
+    lessonSelect.innerHTML =
+        '<option value="">Choose a lesson</option>';
+
+    data.forEach(lesson => {
+
+        const option = document.createElement('option');
+
+        option.value = lesson.id;
+
+        option.textContent =
+            `${lesson.title} - ${lesson.topic} (ID: ${lesson.id})`;
+
+        lessonSelect.appendChild(option);
+
+    });
+}
+
+uploadForm.addEventListener('submit', async event => {
+
+    event.preventDefault();
+
+    uploadButton.disabled = true;
+    uploadButton.textContent = 'Uploading...';
+
+    try {
+
+        const lessonId = lessonSelect.value;
+        const file = document.getElementById('file').files[0];
+
+        if (!lessonId || !file) {
+            throw new Error('Please select a lesson and a file.');
+        }
+
+        if (file.size > 50 * 1024 * 1024) {
+            throw new Error('File exceeds the 50 MB limit.');
+        }
+
+        const { data: { user } } =
+            await supabase.auth.getUser();
+
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+
+        const storedName =
+            `${user.id}/${Date.now()}_${safeName}`;
+
+        const { error: storageError } = await supabase
+            .storage
+            .from('lesson-recordings')
+            .upload(storedName, file);
+
+        if (storageError) {
+            throw storageError;
+        }
+
+        const { error: databaseError } = await supabase
+            .from('materials')
+            .insert([{
+                lesson_id: Number(lessonId),
+                original_name: file.name,
+                stored_name: storedName,
+                file_type: file.type || 'application/octet-stream'
+            }]);
+
+        if (databaseError) {
+
+            await supabase
+                .storage
+                .from('lesson-recordings')
+                .remove([storedName]);
+
+            throw databaseError;
+        }
+
+        showMessage(
+            'Learning material uploaded successfully!',
+            'success'
+        );
+
+        uploadForm.reset();
+
+    } catch (error) {
+
+        showMessage(
+            'Upload failed: ' + error.message,
+            'error'
+        );
+
+    } finally {
+
+        uploadButton.disabled = false;
+        uploadButton.textContent = 'Upload Material';
+
+    }
+
+});
+
+initialize();
+</script>
+
+</body>
+</html>
