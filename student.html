@@ -1089,29 +1089,74 @@ async function loadAnnouncements() {
 }
 
 /* MATERIALS */
-
 function getFileCategory(material) {
 
-    const name = (
-        material.original_name + ' ' +
-        material.file_type
-    ).toLowerCase();
+    const name = (material.original_name || '').toLowerCase();
+    const type = (material.file_type || '').toLowerCase();
 
-    if (name.includes('pdf')) return 'pdf';
+    const extension = name.includes('.')
+        ? name.split('.').pop()
+        : '';
 
-    if (/\.(jpg|jpeg|png|gif|webp|bmp)$/i.test(name)) {
+    // PDF
+    if (extension === 'pdf' || type.includes('pdf')) {
+        return 'pdf';
+    }
+
+    // WORD
+    if (['doc', 'docx', 'odt', 'rtf'].includes(extension) ||
+        type.includes('word') ||
+        type.includes('officedocument.word')) {
+        return 'word';
+    }
+
+    // POWERPOINT
+    if (['ppt', 'pptx', 'odp'].includes(extension) ||
+        type.includes('presentation') ||
+        type.includes('powerpoint')) {
+        return 'powerpoint';
+    }
+
+    // EXCEL
+    if (['xls', 'xlsx', 'ods'].includes(extension) ||
+        type.includes('spreadsheet') ||
+        type.includes('excel')) {
+        return 'excel';
+    }
+
+    // IMAGES
+    if (
+        ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg']
+        .includes(extension) ||
+        type.startsWith('image/')
+    ) {
         return 'image';
     }
 
-    if (/\.(mp4|webm|mov|m4v)$/i.test(name)) {
+    // VIDEOS
+    if (
+        ['mp4', 'webm', 'mov', 'm4v', 'ogv']
+        .includes(extension) ||
+        type.startsWith('video/')
+    ) {
         return 'video';
     }
 
-    if (/\.(mp3|wav|ogg|m4a)$/i.test(name)) {
+    // AUDIO
+    if (
+        ['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac']
+        .includes(extension) ||
+        type.startsWith('audio/')
+    ) {
         return 'audio';
     }
 
-    if (/\.(txt|csv)$/i.test(name)) {
+    // TEXT
+    if (
+        ['txt', 'csv', 'json', 'xml', 'md']
+        .includes(extension) ||
+        type.startsWith('text/')
+    ) {
         return 'text';
     }
 
