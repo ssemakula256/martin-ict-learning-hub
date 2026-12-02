@@ -1,9 +1,23 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#082b59">
-<title>Student Dashboard | MARTIN ICT LEARNING HUB</title><style>
+
+<title>Student Dashboard | MARTIN ICT LEARNING HUB</title>
+
+<style>
+:root {
+    --navy: #082b59;
+    --blue: #1762a5;
+    --light: #f3f6fb;
+    --white: #ffffff;
+    --text: #172b45;
+    --muted: #64748b;
+    --border: #e2e8f0;
+}
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -12,40 +26,58 @@
 
 body {
     font-family: Arial, sans-serif;
-    background: #f1f5f9;
-    color: #172b45;
+    background: var(--light);
+    color: var(--text);
 }
 
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
 .sidebar {
-    width: 250px;
-    height: 100vh;
-    background: #082b59;
+    width: 255px;
+    background: var(--navy);
     color: white;
     position: fixed;
-    left: 0;
-    top: 0;
-    padding: 25px 16px;
+    inset: 0 auto 0 0;
+    padding: 24px 16px;
     overflow-y: auto;
+    z-index: 20;
 }
 
 .logo {
     font-size: 19px;
     font-weight: bold;
     line-height: 1.5;
-    padding: 5px 10px 28px;
+    padding: 8px 12px 24px;
     border-bottom: 1px solid #345477;
 }
 
-.sidebar nav {
-    margin-top: 25px;
+.sidebar-label {
+    color: #a9c5e6;
+    font-size: 11px;
+    margin: 24px 12px 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
 }
 
 .sidebar nav a {
     display: block;
     text-decoration: none;
     color: #dbeafe;
-    padding: 14px;
-    margin-bottom: 7px;
+    padding: 13px 14px;
+    margin-bottom: 5px;
     border-radius: 7px;
     font-size: 14px;
 }
@@ -56,103 +88,197 @@ body {
     color: white;
 }
 
-.sidebar .logout {
+.logout {
     margin-top: 25px;
-    background: #9f3030;
+    background: #a83232;
     color: white;
     border: none;
     width: 100%;
     padding: 13px;
     border-radius: 7px;
-    cursor: pointer;
 }
 
+/* MAIN */
+
 .main {
-    margin-left: 250px;
+    margin-left: 255px;
+    width: calc(100% - 255px);
     padding: 25px;
 }
 
 .topbar {
     background: white;
     padding: 17px 22px;
-    border-radius: 10px;
+    border-radius: 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 15px;
     margin-bottom: 25px;
-    box-shadow: 0 3px 12px rgba(0,0,0,.04);
+    box-shadow: 0 3px 12px #00000007;
+}
+
+.topbar-left strong {
+    font-size: 17px;
+}
+
+.topbar-left p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.topbar-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
 }
 
 .topbar button {
     border: none;
-    background: #082b59;
+    background: var(--navy);
     color: white;
-    padding: 10px 15px;
-    border-radius: 6px;
-    cursor: pointer;
+    padding: 11px 15px;
+    border-radius: 7px;
 }
+
+.notification-button {
+    position: relative;
+}
+
+.notification-count {
+    background: #e33d3d;
+    color: white;
+    font-size: 10px;
+    border-radius: 20px;
+    padding: 3px 6px;
+    margin-left: 4px;
+}
+
+/* WELCOME */
 
 .welcome {
     background: linear-gradient(120deg, #082b59, #1762a5);
     color: white;
-    padding: 32px;
-    border-radius: 12px;
+    padding: 34px;
+    border-radius: 14px;
     margin-bottom: 25px;
 }
 
 .welcome h1 {
-    font-size: 28px;
+    font-size: 29px;
     margin-bottom: 12px;
 }
 
 .welcome p {
-    line-height: 1.7;
+    line-height: 1.8;
     color: #e2edff;
+    max-width: 700px;
 }
+
+.welcome small {
+    display: block;
+    margin-top: 15px;
+    color: #c6ddfa;
+}
+
+/* QUICK LINKS */
+
+.quick-links {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.quick-card {
+    background: white;
+    padding: 20px;
+    border-radius: 11px;
+    text-decoration: none;
+    color: var(--text);
+    border: 1px solid var(--border);
+    transition: .2s;
+}
+
+.quick-card:hover {
+    border-color: var(--blue);
+    transform: translateY(-2px);
+}
+
+.quick-card strong {
+    display: block;
+    color: var(--navy);
+    margin-bottom: 8px;
+}
+
+.quick-card span {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+/* STATISTICS */
 
 .grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
+    gap: 17px;
     margin-bottom: 25px;
 }
 
 .card {
     background: white;
-    border-radius: 10px;
+    border-radius: 11px;
     padding: 22px;
-    box-shadow: 0 3px 12px rgba(0,0,0,.04);
+    border: 1px solid var(--border);
 }
 
 .card h3 {
-    color: #082b59;
-    margin-bottom: 12px;
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 13px;
 }
 
-.card .number {
-    font-size: 28px;
+.number {
+    font-size: 30px;
     font-weight: bold;
-    color: #1762a5;
+    color: var(--blue);
 }
+
+/* SECTIONS */
 
 .section {
     background: white;
-    padding: 23px;
-    border-radius: 10px;
+    padding: 24px;
+    border-radius: 12px;
     margin-bottom: 22px;
-    box-shadow: 0 3px 12px rgba(0,0,0,.04);
+    border: 1px solid var(--border);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
 }
 
 .section h2 {
-    color: #082b59;
-    margin-bottom: 17px;
+    color: var(--navy);
     font-size: 20px;
 }
 
+.section-description {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 7px;
+    line-height: 1.5;
+}
+
 .item {
-    border-bottom: 1px solid #e2e8f0;
-    padding: 15px 0;
+    border-bottom: 1px solid var(--border);
+    padding: 17px 0;
 }
 
 .item:last-child {
@@ -160,70 +286,210 @@ body {
 }
 
 .item h3 {
-    margin-bottom: 7px;
+    margin-bottom: 8px;
     color: #174b85;
+    font-size: 16px;
 }
 
 .item p {
-    color: #64748b;
-    line-height: 1.6;
-    margin-bottom: 9px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-size: 14px;
+    margin-bottom: 10px;
 }
 
-.item a {
+.item button,
+.item a,
+.action-button {
     display: inline-block;
-    background: #0b4b91;
+    background: var(--navy);
     color: white;
-    padding: 9px 13px;
-    border-radius: 5px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 6px;
     text-decoration: none;
     font-size: 13px;
+    margin: 4px 5px 4px 0;
 }
 
-.chat-card {
-    background: #eaf2fc;
-    border-left: 5px solid #1762a5;
-}
-
-.chat-card p {
-    margin-bottom: 15px;
-    color: #475569;
-    line-height: 1.6;
-}
-
-.chat-card a {
-    display: inline-block;
-    background: #082b59;
-    color: white;
-    text-decoration: none;
-    padding: 12px 18px;
-    border-radius: 6px;
+.secondary {
+    background: #e8f1fc !important;
+    color: var(--navy) !important;
 }
 
 .empty {
-    color: #64748b;
-    padding: 15px 0;
+    color: var(--muted);
+    padding: 18px 0;
+    font-size: 14px;
 }
+
+/* LIVE CLASS */
+
+.live-box {
+    background: #edf5ff;
+    border-left: 5px solid var(--blue);
+    padding: 22px;
+    border-radius: 9px;
+}
+
+.live-box h3 {
+    color: var(--navy);
+    margin-bottom: 10px;
+}
+
+.live-box p {
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 14px;
+}
+
+/* PROFILE */
+
+.profile-details p {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+}
+
+.profile-details strong {
+    display: inline-block;
+    min-width: 125px;
+}
+
+/* NOTIFICATIONS */
+
+.notification-item {
+    padding: 13px;
+    background: #f4f8fd;
+    border-radius: 7px;
+    margin-bottom: 9px;
+    border-left: 3px solid var(--blue);
+}
+
+.notification-item.unread {
+    background: #e8f2ff;
+}
+
+.notification-item p {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* PREVIEW MODAL */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000b;
+    z-index: 100;
+    padding: 15px;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.open {
+    display: flex;
+}
+
+.modal-content {
+    background: white;
+    width: 100%;
+    max-width: 950px;
+    height: 90vh;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-header {
+    background: var(--navy);
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header button {
+    background: #a83232;
+    color: white;
+    border: none;
+    padding: 9px 13px;
+    border-radius: 5px;
+}
+
+.preview-area {
+    flex: 1;
+    padding: 12px;
+    overflow: auto;
+    background: #eef2f7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.preview-area iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: white;
+}
+
+.preview-area img,
+.preview-area video {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.preview-area audio {
+    width: 90%;
+}
+
+.preview-footer {
+    padding: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.preview-footer button {
+    border: none;
+    background: var(--navy);
+    color: white;
+    padding: 11px 16px;
+    border-radius: 6px;
+}
+
+/* FOOTER */
 
 footer {
     text-align: center;
     padding: 25px;
-    color: #64748b;
+    color: var(--muted);
     font-size: 13px;
 }
 
-#message {
-    margin-bottom: 15px;
-    color: #16803d;
+/* RESPONSIVE */
+
+@media(max-width: 1050px) {
+    .quick-links {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
-@media(max-width: 900px) {
+@media(max-width: 800px) {
     .sidebar {
-        width: 210px;
+        width: 215px;
     }
 
     .main {
-        margin-left: 210px;
+        margin-left: 215px;
+        width: calc(100% - 215px);
     }
 
     .grid {
@@ -232,29 +498,52 @@ footer {
 }
 
 @media(max-width: 650px) {
+
+    .layout {
+        display: block;
+    }
+
     .sidebar {
         position: static;
         width: 100%;
         height: auto;
+        padding: 15px;
+    }
+
+    .logo {
+        padding-bottom: 14px;
     }
 
     .sidebar nav {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 5px;
+        margin-top: 15px;
     }
 
     .sidebar nav a {
         margin: 0;
+        padding: 11px;
+        font-size: 12px;
+    }
+
+    .sidebar-label {
+        margin-top: 16px;
     }
 
     .main {
-        margin-left: 0;
-        padding: 15px;
+        margin: 0;
+        width: 100%;
+        padding: 13px;
     }
 
-    .grid {
-        grid-template-columns: 1fr;
+    .topbar {
+        padding: 14px;
+    }
+
+    .topbar-actions button {
+        padding: 9px;
+        font-size: 12px;
     }
 
     .welcome {
@@ -264,150 +553,369 @@ footer {
     .welcome h1 {
         font-size: 23px;
     }
+
+    .quick-links {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section {
+        padding: 17px;
+    }
 }
-</style></head><body><aside class="sidebar"><div class="logo">
-    MARTIN ICT<br>
-    LEARNING HUB
-</div>
+</style>
+</head>
 
-<nav>
-    <a href="#dashboard" class="active">Dashboard</a>
-    <a href="#courses">My Lessons</a>
-    <a href="#materials">Learning Materials</a>
-    <a href="#announcements">Announcements</a>
-    <a href="./chat.html">Communication Centre</a>
-    <a href="#profile">My Profile</a>
-<a href="private-chat.html" class="nav-link">
-    Private Messages
-</a>
-<a href="group-chat.html" class="nav-link">
-    Group Chat
-</a>
-    <a href="#research">Research Centre</a>
-</nav>
+<body>
 
-<button class="logout" id="logoutButton">Log Out</button>
+<div class="layout">
 
-</aside><main class="main"><div class="topbar">
-    <div>
-        <strong>Student Portal</strong>
-        <p id="studentEmail" style="font-size:13px;color:#64748b;margin-top:5px">
-            Loading profile...
-        </p>
+<aside class="sidebar">
+
+    <div class="logo">
+        MARTIN ICT<br>
+        LEARNING HUB
     </div>
 
-    <button onclick="location.href='./chat.html'">
-        Open Chat
+    <div class="sidebar-label">Main Menu</div>
+
+    <nav>
+        <a href="#dashboard" class="active">Dashboard</a>
+        <a href="#courses">My Lessons</a>
+        <a href="#materials">Reading Materials</a>
+        <a href="#live">Live Classroom</a>
+        <a href="#announcements">Announcements</a>
+    </nav>
+
+    <div class="sidebar-label">Communication</div>
+
+    <nav>
+        <a href="./chat.html">Community Chat</a>
+        <a href="./private-chat.html">Private Messages</a>
+        <a href="./group-chat.html">Group Chat</a>
+        <a href="#notifications">Notifications</a>
+    </nav>
+
+    <div class="sidebar-label">Other Services</div>
+
+    <nav>
+        <a href="#research">Research Centre</a>
+        <a href="#profile">My Profile</a>
+        <a href="#install">Install App</a>
+    </nav>
+
+    <button class="logout" id="logoutButton">
+        Log Out
     </button>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+
+        <div class="topbar-left">
+            <strong>Student Portal</strong>
+            <p id="studentEmail">Loading account...</p>
+        </div>
+
+        <div class="topbar-actions">
+            <button
+                class="notification-button"
+                onclick="location.href='#notifications'">
+                Notifications
+                <span id="notificationCount" class="notification-count">0</span>
+            </button>
+        </div>
+
+    </header>
+
+    <section class="welcome" id="dashboard">
+
+        <h1>
+            Welcome, <span id="studentName">Student</span>
+        </h1>
+
+        <p>
+            Welcome to MARTIN ICT LEARNING HUB.
+
+            Your digital learning environment brings together
+            lessons, reading materials, live classrooms,
+            communication and research resources.
+        </p>
+
+        <small id="currentDate"></small>
+
+    </section>
+
+    <section class="quick-links">
+
+        <a href="#courses" class="quick-card">
+            <strong>My Lessons</strong>
+            <span>Access your available lessons.</span>
+        </a>
+
+        <a href="#materials" class="quick-card">
+            <strong>Reading Library</strong>
+            <span>Read and preview learning materials.</span>
+        </a>
+
+        <a href="#live" class="quick-card">
+            <strong>Live Classroom</strong>
+            <span>Attend live learning sessions.</span>
+        </a>
+
+        <a href="./private-chat.html" class="quick-card">
+            <strong>Private Messages</strong>
+            <span>Communicate with other members.</span>
+        </a>
+
+    </section>
+
+    <section class="grid">
+
+        <div class="card">
+            <h3>Available Lessons</h3>
+            <div class="number" id="lessonCount">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Announcements</h3>
+            <div class="number" id="announcementCount">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Learning Materials</h3>
+            <div class="number" id="materialCount">0</div>
+        </div>
+
+    </section>
+
+    <div id="message"></div>
+
+    <section class="section" id="courses">
+
+        <div class="section-header">
+            <div>
+                <h2>My Lessons</h2>
+                <p class="section-description">
+                    Lessons published by your administrator.
+                </p>
+            </div>
+        </div>
+
+        <div id="lessonList">
+            <p class="empty">Loading lessons...</p>
+        </div>
+
+    </section>
+
+    <section class="section" id="materials">
+
+        <div class="section-header">
+            <div>
+                <h2>Reading Materials Library</h2>
+                <p class="section-description">
+                    Preview available learning resources before deciding to download.
+                </p>
+            </div>
+        </div>
+
+        <div id="materialList">
+            <p class="empty">Loading reading materials...</p>
+        </div>
+
+    </section>
+
+    <section class="section" id="live">
+
+        <h2>Live Classroom</h2>
+
+        <p class="section-description">
+            Attend interactive lessons using live camera,
+            microphone and screen sharing.
+        </p>
+
+        <div class="live-box">
+
+            <h3>Interactive Learning Sessions</h3>
+
+            <p>
+                Your live classroom will support teacher video,
+                live audio, student participation, screen sharing
+                and recorded lesson access.
+            </p>
+
+            <p id="liveStatus">
+                Live classroom connection is being prepared.
+            </p>
+
+        </div>
+
+    </section>
+
+    <section class="section" id="announcements">
+
+        <h2>Latest Announcements</h2>
+
+        <div id="announcementList">
+            <p class="empty">Loading announcements...</p>
+        </div>
+
+    </section>
+
+    <section class="section" id="notifications">
+
+        <div class="section-header">
+            <div>
+                <h2>My Notifications</h2>
+                <p class="section-description">
+                    Messages and updates concerning your learning account.
+                </p>
+            </div>
+
+            <button class="action-button" id="markAllRead">
+                Mark all as read
+            </button>
+        </div>
+
+        <div id="notificationList">
+            <p class="empty">Loading notifications...</p>
+        </div>
+
+    </section>
+
+    <section class="section" id="profile">
+
+        <h2>My Profile</h2>
+
+        <div class="profile-details">
+
+            <p>
+                <strong>Name:</strong>
+                <span id="profileName">Loading...</span>
+            </p>
+
+            <p>
+                <strong>Email:</strong>
+                <span id="profileEmail">Loading...</span>
+            </p>
+
+            <p>
+                <strong>Account type:</strong>
+                Student
+            </p>
+
+        </div>
+
+    </section>
+
+    <section class="section" id="research">
+
+        <h2>Research Centre</h2>
+
+        <div class="item">
+            <h3>ChatGPT</h3>
+            <p>
+                Explore topics, ask questions and get learning assistance.
+            </p>
+
+            <a href="https://chatgpt.com/"
+               target="_blank"
+               rel="noopener">
+                Open ChatGPT
+            </a>
+        </div>
+
+        <div class="item">
+            <h3>Google Gemini</h3>
+            <p>
+                Explore another AI-powered learning assistant.
+            </p>
+
+            <a href="https://gemini.google.com/"
+               target="_blank"
+               rel="noopener">
+                Open Gemini
+            </a>
+        </div>
+
+    </section>
+
+    <section class="section" id="install">
+
+        <h2>Install MARTIN ICT LEARNING HUB</h2>
+
+        <p class="section-description">
+            Install the learning hub on your device for easier access.
+        </p>
+
+        <button class="action-button" id="installButton">
+            Install Learning Hub
+        </button>
+
+        <p class="section-description" id="installMessage"></p>
+
+    </section>
+
+    <footer>
+        © 2026 MARTIN ICT LEARNING HUB. All rights reserved.
+    </footer>
+
+</main>
+
 </div>
 
-<section class="welcome" id="dashboard">
-    <h1>Welcome, <span id="studentName">Student</span></h1>
-    <p>
-        Welcome to your digital learning environment.
-        Access your lessons, learning materials, announcements
-        and communication centre from one place.
-    </p>
-</section>
+<!-- READING MATERIAL PREVIEW -->
 
-<div id="message"></div>
+<div class="modal" id="previewModal">
 
-<section class="grid">
+    <div class="modal-content">
 
-    <div class="card">
-        <h3>Available Lessons</h3>
-        <div class="number" id="lessonCount">0</div>
+        <div class="modal-header">
+
+            <strong id="previewTitle">Material Preview</strong>
+
+            <button id="closePreview">Close</button>
+
+        </div>
+
+        <div class="preview-area" id="previewArea"></div>
+
+        <div class="preview-footer">
+
+            <span style="font-size:12px;color:#64748b">
+                Preview is free. Download access requires payment.
+            </span>
+
+            <button id="downloadButton">
+                Download — UGX 200
+            </button>
+
+        </div>
+
     </div>
 
-    <div class="card">
-        <h3>Announcements</h3>
-        <div class="number" id="announcementCount">0</div>
-    </div>
+</div>
 
-    <div class="card">
-        <h3>Learning Materials</h3>
-        <div class="number" id="materialCount">0</div>
-    </div>
+<script type="module">
 
-</section>
-
-<section class="section" id="courses">
-    <h2>My Lessons</h2>
-    <div id="lessonList">
-        <p class="empty">Loading lessons...</p>
-    </div>
-</section>
-
-<section class="section" id="materials">
-    <h2>Learning Materials</h2>
-    <div id="materialList">
-        <p class="empty">Loading materials...</p>
-    </div>
-</section>
-
-<section class="section" id="announcements">
-    <h2>Latest Announcements</h2>
-    <div id="announcementList">
-        <p class="empty">Loading announcements...</p>
-    </div>
-</section>
-
-<section class="section chat-card">
-    <h2>Communication Centre</h2>
-    <p>
-        Communicate with the learning community through the
-        MARTIN ICT LEARNING HUB chat system.
-    </p>
-    <a href="./chat.html">Enter Communication Centre</a>
-</section>
-
-<section class="section" id="profile">
-    <h2>My Profile</h2>
-    <p><strong>Name:</strong> <span id="profileName">Loading...</span></p>
-    <p style="margin-top:10px">
-        <strong>Email:</strong> <span id="profileEmail">Loading...</span>
-    </p>
-    <p style="margin-top:10px">
-        <strong>Account type:</strong> Student
-    </p>
-</section>
-
-<section class="section" id="research">
-    <h2>Research Centre</h2>
-    <div class="item">
-        <h3>ChatGPT</h3>
-        <p>Explore topics, ask questions and get learning assistance.</p>
-        <a href="https://chatgpt.com/" target="_blank" rel="noopener">
-            Open ChatGPT
-        </a>
-    </div>
-
-    <div class="item">
-        <h3>Google Gemini</h3>
-        <p>Explore another AI-powered learning assistant.</p>
-        <a href="https://gemini.google.com/" target="_blank" rel="noopener">
-            Open Gemini
-        </a>
-    </div>
-</section>
-
-<footer>
-    © 2026 MARTIN ICT LEARNING HUB. All rights reserved.
-</footer>
-
-</main><script type="module">
 import { supabase } from './supabase.js';
 
 const $ = id => document.getElementById(id);
 
 let currentUser = null;
+let currentMaterials = [];
+let selectedMaterial = null;
+let selectedMaterialURL = null;
+let notificationChannel = null;
+let deferredInstallPrompt = null;
 
-function showError(text) {
-    $('message').textContent = text;
-    $('message').style.color = '#b91c1c';
-}
+function addItem(container, title, description, action) {
 
-function addItem(container, title, description, buttonText, url) {
     const article = document.createElement('article');
     article.className = 'item';
 
@@ -419,65 +927,90 @@ function addItem(container, title, description, buttonText, url) {
 
     article.append(heading, paragraph);
 
-    if (url) {
-        const link = document.createElement('a');
-        link.href = url;
-        link.textContent = buttonText || 'Open';
-        link.target = '_blank';
-        link.rel = 'noopener';
-        article.appendChild(link);
+    if (action) {
+        article.appendChild(action);
     }
 
     container.appendChild(article);
 }
 
-async function checkStudent() {
-    const { data: { user }, error } = await supabase.auth.getUser();
+function makeButton(text, callback, secondary = false) {
 
-    if (error || !user) {
+    const button = document.createElement('button');
+
+    button.textContent = text;
+
+    if (secondary) {
+        button.className = 'secondary';
+    }
+
+    button.addEventListener('click', callback);
+
+    return button;
+}
+
+/* AUTHENTICATION */
+
+async function checkStudent() {
+
+    const { data, error } = await supabase.auth.getUser();
+
+    if (error || !data.user) {
         location.href = './index.html';
         return false;
     }
 
-    currentUser = user;
+    currentUser = data.user;
 
-    const { data: profile, error: profileError } = await supabase
-        .from('profiles')
-        .select('email,role')
-        .eq('id', user.id)
-        .single();
+    const { data: profile, error: profileError } =
+        await supabase
+            .from('profiles')
+            .select('email,role,display_name,avatar_url')
+            .eq('id', currentUser.id)
+            .single();
 
     if (profileError || !profile) {
-        showError('Could not load your student profile.');
+        $('message').textContent =
+            'Could not load your student profile.';
         return false;
     }
 
-    if (profile.role === 'admin' || profile.role === 'administrator') {
+    if (profile.role === 'admin' ||
+        profile.role === 'administrator') {
+
         location.href = './admin.html';
         return false;
     }
 
     if (profile.role !== 'student') {
+
         await supabase.auth.signOut();
+
         location.href = './index.html';
+
         return false;
     }
 
     const name =
-        user.user_metadata?.full_name ||
-        user.user_metadata?.name ||
+        profile.display_name ||
+        currentUser.user_metadata?.full_name ||
+        currentUser.user_metadata?.name ||
         profile.email ||
         'Student';
 
     $('studentName').textContent = name;
-    $('studentEmail').textContent = profile.email || user.email;
+    $('studentEmail').textContent = profile.email || currentUser.email;
+
     $('profileName').textContent = name;
-    $('profileEmail').textContent = profile.email || user.email;
+    $('profileEmail').textContent = profile.email || currentUser.email;
 
     return true;
 }
 
+/* LESSONS */
+
 async function loadLessons() {
+
     const { data, error } = await supabase
         .from('lessons')
         .select('id,title,topic,description,status,created_at')
@@ -486,6 +1019,7 @@ async function loadLessons() {
 
     if (error) {
         $('lessonList').textContent = 'Unable to load lessons.';
+        console.error(error);
         return;
     }
 
@@ -493,22 +1027,33 @@ async function loadLessons() {
     $('lessonList').innerHTML = '';
 
     if (!data.length) {
-        $('lessonList').textContent = 'No lessons are available yet.';
+        $('lessonList').textContent =
+            'No lessons are available yet.';
         return;
     }
 
     data.forEach(lesson => {
+
+        const button = makeButton(
+            'View learning materials',
+            () => location.href = '#materials'
+        );
+
         addItem(
             $('lessonList'),
             lesson.title,
-            (lesson.topic || '') + ' — ' + (lesson.description || ''),
-            'View lesson materials',
-            '#materials'
+            (lesson.topic || '') + ' — ' +
+            (lesson.description || ''),
+            button
         );
+
     });
 }
 
+/* ANNOUNCEMENTS */
+
 async function loadAnnouncements() {
+
     const { data, error } = await supabase
         .from('announcements')
         .select('id,title,message,created_at')
@@ -518,6 +1063,7 @@ async function loadAnnouncements() {
     if (error) {
         $('announcementList').textContent =
             'Unable to load announcements.';
+        console.error(error);
         return;
     }
 
@@ -526,21 +1072,54 @@ async function loadAnnouncements() {
 
     if (!data.length) {
         $('announcementList').textContent =
-            'There are no announcements yet.';
+            'No announcements are available.';
         return;
     }
 
     data.forEach(item => {
+
         addItem(
             $('announcementList'),
             item.title,
             item.message + ' — ' +
             new Date(item.created_at).toLocaleString()
         );
+
     });
 }
 
+/* MATERIALS */
+
+function getFileCategory(material) {
+
+    const name = (
+        material.original_name + ' ' +
+        material.file_type
+    ).toLowerCase();
+
+    if (name.includes('pdf')) return 'pdf';
+
+    if (/\.(jpg|jpeg|png|gif|webp|bmp)$/i.test(name)) {
+        return 'image';
+    }
+
+    if (/\.(mp4|webm|mov|m4v)$/i.test(name)) {
+        return 'video';
+    }
+
+    if (/\.(mp3|wav|ogg|m4a)$/i.test(name)) {
+        return 'audio';
+    }
+
+    if (/\.(txt|csv)$/i.test(name)) {
+        return 'text';
+    }
+
+    return 'other';
+}
+
 async function loadMaterials() {
+
     const { data, error } = await supabase
         .from('materials')
         .select('id,lesson_id,original_name,stored_name,file_type,uploaded_at')
@@ -550,49 +1129,388 @@ async function loadMaterials() {
     if (error) {
         $('materialList').textContent =
             'Unable to load learning materials.';
+        console.error(error);
         return;
     }
 
-    $('materialCount').textContent = data.length;
+    currentMaterials = data || [];
+
+    $('materialCount').textContent = currentMaterials.length;
     $('materialList').innerHTML = '';
 
-    if (!data.length) {
+    if (!currentMaterials.length) {
         $('materialList').textContent =
             'No learning materials have been uploaded yet.';
         return;
     }
 
-    for (const material of data) {
-        const { data: signed, error: signedError } =
-            await supabase.storage
-                .from('lesson-recordings')
-                .createSignedUrl(material.stored_name, 3600, {
-                    download: material.original_name
-                });
+    currentMaterials.forEach(material => {
+
+        const category = getFileCategory(material);
+
+        const previewButton = makeButton(
+            'Preview for free',
+            () => previewMaterial(material)
+        );
+
+        const downloadButton = makeButton(
+            'Download — UGX 200',
+            () => requestDownload(material),
+            true
+        );
+
+        const container = document.createElement('div');
+
+        container.append(previewButton, downloadButton);
 
         addItem(
             $('materialList'),
             material.original_name,
-            'File type: ' + material.file_type,
-            signedError ? '' : 'Download material',
-            signedError ? '' : signed.signedUrl
+            'File format: ' + material.file_type +
+            ' | Preview available',
+            container
         );
+
+    });
+}
+
+/* PREVIEW */
+
+async function previewMaterial(material) {
+
+    selectedMaterial = material;
+
+    $('previewTitle').textContent = material.original_name;
+    $('previewArea').innerHTML = '<p>Preparing preview...</p>';
+
+    $('previewModal').classList.add('open');
+
+    const { data, error } = await supabase.storage
+        .from('lesson-recordings')
+        .createSignedUrl(material.stored_name, 3600);
+
+    if (error) {
+
+        $('previewArea').textContent =
+            'Unable to open this material. Please check its storage location and permissions.';
+
+        console.error(error);
+
+        return;
+    }
+
+    selectedMaterialURL = data.signedUrl;
+
+    const category = getFileCategory(material);
+
+    const area = $('previewArea');
+
+    area.innerHTML = '';
+
+    if (category === 'pdf') {
+
+        const frame = document.createElement('iframe');
+
+        frame.src = selectedMaterialURL;
+
+        area.appendChild(frame);
+
+    } else if (category === 'image') {
+
+        const image = document.createElement('img');
+
+        image.src = selectedMaterialURL;
+        image.alt = material.original_name;
+
+        area.appendChild(image);
+
+    } else if (category === 'video') {
+
+        const video = document.createElement('video');
+
+        video.src = selectedMaterialURL;
+        video.controls = true;
+        video.playsInline = true;
+
+        area.appendChild(video);
+
+    } else if (category === 'audio') {
+
+        const audio = document.createElement('audio');
+
+        audio.src = selectedMaterialURL;
+        audio.controls = true;
+
+        area.appendChild(audio);
+
+    } else if (category === 'text') {
+
+        const frame = document.createElement('iframe');
+
+        frame.src = selectedMaterialURL;
+
+        area.appendChild(frame);
+
+    } else {
+
+        area.textContent =
+            'This file format cannot currently be previewed directly in the browser. A compatible preview system will be added for this format.';
     }
 }
 
-async function logout() {
-    await supabase.auth.signOut();
-    location.href = './index.html';
+/* DOWNLOAD PAYMENT */
+
+function requestDownload(material) {
+
+    selectedMaterial = material;
+
+    alert(
+        'Download price: UGX 200.\n\n' +
+        'The secure mobile-money payment system is not connected yet.\n\n' +
+        'You can preview this material for free. No payment has been taken.'
+    );
+
 }
 
-$('logoutButton').addEventListener('click', logout);
+$('closePreview').addEventListener('click', () => {
+
+    $('previewModal').classList.remove('open');
+
+    $('previewArea').innerHTML = '';
+
+    selectedMaterial = null;
+    selectedMaterialURL = null;
+
+});
+
+$('downloadButton').addEventListener('click', () => {
+
+    if (selectedMaterial) {
+        requestDownload(selectedMaterial);
+    }
+
+});
+
+/* NOTIFICATIONS */
+
+async function loadNotifications() {
+
+    const { data, error } = await supabase
+        .from('notifications')
+        .select('id,title,message,notification_type,is_read,created_at')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false })
+        .limit(30);
+
+    if (error) {
+        $('notificationList').textContent =
+            'Unable to load notifications.';
+        console.error(error);
+        return;
+    }
+
+    const unread = data.filter(item => !item.is_read).length;
+
+    $('notificationCount').textContent = unread;
+
+    $('notificationList').innerHTML = '';
+
+    if (!data.length) {
+        $('notificationList').innerHTML =
+            '<p class="empty">You have no notifications yet.</p>';
+        return;
+    }
+
+    data.forEach(item => {
+
+        const box = document.createElement('div');
+
+        box.className = 'notification-item' +
+            (item.is_read ? '' : ' unread');
+
+        const title = document.createElement('strong');
+        title.textContent = item.title;
+
+        const message = document.createElement('p');
+        message.textContent = item.message;
+
+        const time = document.createElement('p');
+        time.textContent = new Date(
+            item.created_at
+        ).toLocaleString();
+
+        box.append(title, message, time);
+
+        if (!item.is_read) {
+
+            const button = makeButton(
+                'Mark as read',
+                async () => {
+
+                    const { error } = await supabase
+                        .from('notifications')
+                        .update({ is_read: true })
+                        .eq('id', item.id)
+                        .eq('user_id', currentUser.id);
+
+                    if (error) {
+                        console.error(error);
+                        return;
+                    }
+
+                    await loadNotifications();
+
+                },
+                true
+            );
+
+            box.appendChild(button);
+
+        }
+
+        $('notificationList').appendChild(box);
+
+    });
+}
+
+async function markAllRead() {
+
+    const { error } = await supabase
+        .from('notifications')
+        .update({ is_read: true })
+        .eq('user_id', currentUser.id)
+        .eq('is_read', false);
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    await loadNotifications();
+
+}
+
+$('markAllRead').addEventListener('click', markAllRead);
+
+/* REALTIME NOTIFICATIONS */
+
+function listenForNotifications() {
+
+    if (notificationChannel) {
+        supabase.removeChannel(notificationChannel);
+    }
+
+    notificationChannel = supabase
+        .channel('student-notifications-' + currentUser.id)
+        .on(
+            'postgres_changes',
+            {
+                event: 'INSERT',
+                schema: 'public',
+                table: 'notifications',
+                filter: 'user_id=eq.' + currentUser.id
+            },
+            async payload => {
+
+                await loadNotifications();
+
+                if ('Notification' in window &&
+                    Notification.permission === 'granted') {
+
+                    new Notification(
+                        payload.new.title || 'MARTIN ICT LEARNING HUB',
+                        {
+                            body: payload.new.message || 'You have a new update.'
+                        }
+                    );
+
+                }
+
+            }
+        )
+        .subscribe();
+
+}
+
+/* BROWSER NOTIFICATION PERMISSION */
+
+async function requestNotificationPermission() {
+
+    if (!('Notification' in window)) {
+        alert('This browser does not support notifications.');
+        return;
+    }
+
+    const permission = await Notification.requestPermission();
+
+    if (permission === 'granted') {
+        alert('Browser notifications have been enabled.');
+    } else {
+        alert('Notification permission was not granted.');
+    }
+
+}
+
+/* INSTALL APP */
+
+window.addEventListener('beforeinstallprompt', event => {
+
+    event.preventDefault();
+
+    deferredInstallPrompt = event;
+
+    $('installMessage').textContent =
+        'Your device supports installation.';
+
+});
+
+$('installButton').addEventListener('click', async () => {
+
+    if (!deferredInstallPrompt) {
+
+        $('installMessage').textContent =
+            'If installation is unavailable, open your browser menu and select Install app or Add to Home Screen.';
+
+        return;
+    }
+
+    deferredInstallPrompt.prompt();
+
+    await deferredInstallPrompt.userChoice;
+
+    deferredInstallPrompt = null;
+
+});
+
+/* LOGOUT */
+
+$('logoutButton').addEventListener('click', async () => {
+
+    await supabase.auth.signOut();
+
+    location.href = './index.html';
+
+});
+
+/* START */
+
+$('currentDate').textContent =
+    new Date().toDateString();
 
 if (await checkStudent()) {
+
     await Promise.all([
         loadLessons(),
         loadAnnouncements(),
-        loadMaterials()
+        loadMaterials(),
+        loadNotifications()
     ]);
+
+    listenForNotifications();
+
 }
-</script></body>
+
+</script>
+
+</body>
 </html>
