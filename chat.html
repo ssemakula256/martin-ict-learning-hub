@@ -1,472 +1,297 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#082b59">
-<title>Chat | MARTIN ICT LEARNING HUB</title><script type="module">
-import { supabase } from './supabase.js';
-
-const $ = id => document.getElementById(id);
-
-let currentUser = null;
-let channel = null;
-
-function showMessage(text, type = '') {
-    $('status').textContent = text;
-    $('status').className = type;
-}
-
-function safeText(element, value) {
-    element.textContent = value ?? '';
-}
-
-async function startChat() {
-    const { data: { user }, error } = await supabase.auth.getUser();
-
-    if (error || !user) {
-        location.href = './index.html';
-        return;
-    }
-
-    currentUser = user;
-    $('userEmail').textContent = user.email || 'Signed-in member';
-
-    await loadMessages();
-    await loadAnnouncements();
-
-    channel = supabase
-        .channel('public-chat-live')
-        .on(
-            'postgres_changes',
-            {
-                event: 'INSERT',
-                schema: 'public',
-                table: 'chat_messages'
-            },
-            payload => displayMessage(payload.new)
-        )
-        .subscribe();
-
-    showMessage('Connected to the chat.');
-}
-
-function displayMessage(message) {
-    if ($('msg-' + message.id)) return;
-
-    const container = document.createElement('div');
-    container.className =
-        message.user_id === currentUser.id
-        ? 'message own'
-        : 'message';
-
-    container.id = 'msg-' + message.id;
-
-    const sender = document.createElement('strong');
-    sender.textContent =
-        message.user_id === currentUser.id
-        ? 'You'
-        : 'Member';
-
-    const text = document.createElement('p');
-    text.textContent = message.message;
-
-    const time = document.createElement('small');
-    time.textContent = new Date(message.created_at)
-        .toLocaleString();
-
-    container.append(sender, text, time);
-    $('messages').appendChild(container);
-    $('messages').scrollTop = $('messages').scrollHeight;
-}
-
-async function loadMessages() {
-    const { data, error } = await supabase
-        .from('chat_messages')
-        .select('*')
-        .order('created_at', { ascending: true })
-        .limit(100);
-
-    if (error) {
-        showMessage('Could not load messages: ' + error.message, 'error');
-        return;
-    }
-
-    $('messages').innerHTML = '';
-    data.forEach(displayMessage);
-}
-
-async function sendMessage(event) {
-    event.preventDefault();
-
-    const input = $('messageInput');
-    const message = input.value.trim();
-
-    if (!message) return;
-
-    $('sendButton').disabled = true;
-
-    const { error } = await supabase
-        .from('chat_messages')
-        .insert({
-            user_id: currentUser.id,
-            message: message
-        });
-
-    $('sendButton').disabled = false;
-
-    if (error) {
-        showMessage('Message failed: ' + error.message, 'error');
-        return;
-    }
-
-    input.value = '';
-    showMessage('Message sent.');
-    await loadMessages();
-}
-
-async function loadAnnouncements() {
-    const { data, error } = await supabase
-        .from('announcements')
-        .select('title,message,created_at')
-        .order('created_at', { ascending: false })
-        .limit(10);
-
-    if (error) return;
-
-    $('announcements').innerHTML = '';
-
-    data.forEach(item => {
-        const card = document.createElement('article');
-        card.className = 'announcement';
-
-        const title = document.createElement('strong');
-        title.textContent = item.title;
-
-        const message = document.createElement('p');
-        message.textContent = item.message;
-
-        const date = document.createElement('small');
-        date.textContent = new Date(item.created_at)
-            .toLocaleDateString();
-
-        card.append(title, message, date);
-        $('announcements').appendChild(card);
-    });
-}
-
-async function logout() {
-    if (channel) {
-        await supabase.removeChannel(channel);
-    }
-
-    await supabase.auth.signOut();
-    location.href = './index.html';
-}
-
-$('chatForm').addEventListener('submit', sendMessage);
-$('logoutButton').addEventListener('click', logout);
-$('refreshButton').addEventListener('click', loadMessages);
-
-startChat();
-</script><style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: #f1f5f9;
-    color: #172b45;
-}
-
-header {
-    background: #082b59;
-    color: white;
-    padding: 18px 5%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    flex-wrap: wrap;
-}
-
-.brand {
-    font-size: 19px;
-    font-weight: bold;
-}
-
-header button {
-    background: white;
-    color: #082b59;
-    border: none;
-    padding: 10px 16px;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-main {
-    max-width: 1200px;
-    margin: 30px auto;
-    padding: 0 15px;
-}
-
-.welcome {
-    margin-bottom: 22px;
-}
-
-.welcome h1 {
-    font-size: 27px;
-    margin-bottom: 8px;
-}
-
-.welcome p {
-    color: #64748b;
-}
-
-.layout {
-    display: grid;
-    grid-template-columns: 1fr 320px;
-    gap: 20px;
-}
-
-.panel {
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 18px rgba(0,0,0,.06);
-    overflow: hidden;
-}
-
-.panel-heading {
-    background: #eaf1fb;
-    padding: 17px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.panel-heading h2 {
-    font-size: 18px;
-}
-
-#messages {
-    height: 440px;
-    overflow-y: auto;
-    padding: 18px;
-}
-
-.message {
-    background: #edf2f7;
-    padding: 12px;
-    border-radius: 10px;
-    margin-bottom: 13px;
-    max-width: 85%;
-}
-
-.message.own {
-    background: #dbeafe;
-    margin-left: auto;
-}
-
-.message strong {
-    color: #082b59;
-    font-size: 13px;
-}
-
-.message p {
-    margin: 7px 0;
-    overflow-wrap: anywhere;
-}
-
-.message small {
-    color: #64748b;
-    font-size: 11px;
-}
-
-.chat-form {
-    display: flex;
-    gap: 10px;
-    padding: 15px;
-    border-top: 1px solid #e2e8f0;
-}
-
-.chat-form input {
-    flex: 1;
-    min-width: 0;
-    padding: 13px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
-    outline-color: #2563eb;
-}
-
-.chat-form button,
-.refresh {
-    background: #0b4b91;
-    color: white;
-    border: none;
-    border-radius: 7px;
-    padding: 12px 17px;
-    cursor: pointer;
-}
-
-#status {
-    padding: 0 17px 12px;
-    color: #16803d;
-    font-size: 13px;
-}
-
-#status.error {
-    color: #b91c1c;
-}
-
-.side-panel {
-    padding: 18px;
-}
-
-.side-panel h2 {
-    margin-bottom: 15px;
-    font-size: 18px;
-}
-
-.announcement {
-    border-bottom: 1px solid #e2e8f0;
-    padding: 13px 0;
-}
-
-.announcement p {
-    margin: 7px 0;
-    color: #475569;
-    font-size: 14px;
-}
-
-.announcement small {
-    color: #64748b;
-}
-
-.features {
-    margin-top: 20px;
-    display: grid;
-    gap: 10px;
-}
-
-.feature {
-    padding: 13px;
-    background: #f1f5f9;
-    border-radius: 7px;
-    color: #64748b;
-    font-size: 14px;
-}
-
-.feature strong {
-    color: #082b59;
-}
-
-footer {
-    text-align: center;
-    padding: 25px;
-    color: #64748b;
-    font-size: 13px;
-}
-
-@media(max-width: 800px) {
-    .layout {
-        grid-template-columns: 1fr;
-    }
-
-    #messages {
-        height: 380px;
-    }
-}
-
-@media(max-width: 450px) {
-    .welcome h1 {
-        font-size: 22px;
-    }
-
-    .chat-form {
-        flex-wrap: wrap;
-    }
-
-    .chat-form input {
-        width: 100%;
-        flex-basis: 100%;
-    }
-
-    .chat-form button {
-        width: 100%;
-    }
-}
-</style></head><body><header>
-    <div class="brand">MARTIN ICT LEARNING HUB</div>
-    <button id="logoutButton">Log Out</button>
-</header><main><section class="welcome">
+<title>Community Chat | MARTIN ICT LEARNING HUB</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f1f5f9;color:#172b45}
+header{background:#082b59;color:#fff;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.brand{font-size:18px;font-weight:bold}
+header button{background:#fff;color:#082b59;border:0;padding:10px 16px;border-radius:6px;cursor:pointer}
+main{max-width:1200px;margin:26px auto;padding:0 15px}
+.welcome{margin-bottom:22px}
+.welcome h1{font-size:26px;margin-bottom:8px}
+.welcome p{color:#64748b;line-height:1.5}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px}
+.panel{background:#fff;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.06);overflow:hidden;min-width:0}
+.panel-heading{background:#eaf1fb;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.panel-heading h2,.side-panel h2{font-size:18px}
+.refresh,.chat-form button{background:#0b4b91;color:#fff;border:0;border-radius:7px;padding:11px 16px;cursor:pointer}
+#messages{height:440px;overflow-y:auto;padding:18px;background:#fff}
+.message{display:flex;align-items:flex-start;gap:9px;margin-bottom:14px;max-width:88%}
+.message.own{margin-left:auto;flex-direction:row-reverse}
+.avatar{width:35px;height:35px;flex:0 0 35px;border-radius:50%;object-fit:cover;background:#dce5f1;display:grid;place-items:center;color:#082b59;font-weight:bold}
+.bubble{background:#edf2f7;padding:11px 13px;border-radius:10px;min-width:0;overflow-wrap:anywhere}
+.message.own .bubble{background:#dbeafe}
+.message strong{color:#082b59;font-size:13px}
+.message p{margin:7px 0;white-space:pre-wrap;line-height:1.45}
+.message small{color:#64748b;font-size:11px}
+.chat-form{display:flex;gap:10px;padding:15px;border-top:1px solid #e2e8f0}
+.chat-form input{flex:1;min-width:0;padding:13px;border:1px solid #cbd5e1;border-radius:7px;outline-color:#2563eb}
+.chat-form button:disabled{opacity:.5;cursor:not-allowed}
+#status{padding:0 17px 12px;color:#16803d;font-size:13px}
+#status.error{color:#b91c1c}
+.side-panel{padding:18px}
+.side-panel h2{margin-bottom:14px}
+.announcement{border-bottom:1px solid #e2e8f0;padding:13px 0}
+.announcement p{margin:7px 0;color:#475569;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.announcement small{color:#64748b}
+.features{margin-top:20px;display:grid;gap:10px}
+.feature{padding:13px;background:#f1f5f9;border-radius:7px;color:#64748b;font-size:14px;line-height:1.45}
+.feature strong{color:#082b59}
+.empty{text-align:center;padding:25px 10px;color:#78869a;font-size:14px}
+footer{text-align:center;padding:25px;color:#64748b;font-size:13px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}#messages{height:380px}}
+@media(max-width:450px){.welcome h1{font-size:22px}.chat-form{flex-wrap:wrap}.chat-form input,.chat-form button{width:100%;flex-basis:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">MARTIN ICT LEARNING HUB</div>
+  <button id="logoutButton" type="button">Log Out</button>
+</header>
+
+<main>
+  <section class="welcome">
     <h1>Communication Centre</h1>
     <p>Connect, communicate and stay updated with your learning community.</p>
-    <p style="margin-top:8px">
-        Signed in as: <strong id="userEmail">Loading...</strong>
-    </p>
-</section>
+    <p style="margin-top:8px">Signed in as: <strong id="userEmail">Loading...</strong></p>
+  </section>
 
-<section class="layout">
-
+  <section class="layout">
     <div class="panel">
-
-        <div class="panel-heading">
-            <h2>Community Chat</h2>
-            <button class="refresh" id="refreshButton">Refresh</button>
-        </div>
-
-        <div id="messages">
-            Loading messages...
-        </div>
-
-        <div id="status">Connecting...</div>
-
-        <form class="chat-form" id="chatForm">
-            <input
-                type="text"
-                id="messageInput"
-                placeholder="Write your message..."
-                maxlength="1000"
-                autocomplete="off"
-                required
-            >
-            <button id="sendButton" type="submit">Send</button>
-        </form>
-
+      <div class="panel-heading">
+        <h2>Community Chat</h2>
+        <button class="refresh" id="refreshButton" type="button">Refresh</button>
+      </div>
+      <div id="messages" aria-live="polite"><p class="empty">Loading messages...</p></div>
+      <div id="status" role="status" aria-live="polite">Connecting...</div>
+      <form class="chat-form" id="chatForm">
+        <input type="text" id="messageInput" placeholder="Write your message..." maxlength="1000" autocomplete="off" required>
+        <button id="sendButton" type="submit">Send</button>
+      </form>
     </div>
 
     <aside class="panel side-panel">
-
-        <h2>Latest Announcements</h2>
-
-        <div id="announcements">
-            Loading announcements...
-        </div>
-
-        <div class="features">
-            <div class="feature">
-                <strong>Private Messages</strong><br>
-                Planned for the next database upgrade.
-            </div>
-
-            <div class="feature">
-                <strong>Live Notifications</strong><br>
-                Push notifications will be added in a later stage.
-            </div>
-
-            <div class="feature">
-                <strong>Live Classes</strong><br>
-                Access your learning sessions through the student dashboard.
-            </div>
-        </div>
-
+      <h2>Latest Announcements</h2>
+      <div id="announcements"><p class="empty">Loading announcements...</p></div>
+      <div class="features">
+        <div class="feature"><strong>Private Messages</strong><br>Open Private Messages from your student dashboard to chat one-to-one.</div>
+        <div class="feature"><strong>Group Chat</strong><br>Create or join group conversations from your student dashboard.</div>
+        <div class="feature"><strong>Live Classes</strong><br>Access available learning sessions through the student dashboard.</div>
+      </div>
     </aside>
+  </section>
+</main>
 
-</section>
+<footer>© 2026 MARTIN ICT LEARNING HUB. All rights reserved.</footer>
 
-</main><footer>
-    © 2026 MARTIN ICT LEARNING HUB. All rights reserved.
-</footer></body>
+<script type="module">
+import { supabase } from "./supabase.js";
+
+const $ = id => document.getElementById(id);
+let currentUser = null;
+let chatChannel = null;
+let announcementChannel = null;
+let knownMessageIds = new Set();
+let memberMap = new Map();
+let profilePhotoCache = new Map();
+
+function showStatus(message, isError = false) {
+  $("status").textContent = message;
+  $("status").className = isError ? "error" : "";
+}
+function initials(name) {
+  return String(name || "M").trim().charAt(0).toUpperCase();
+}
+function formatDate(value) {
+  return new Date(value).toLocaleString();
+}
+function addAvatar(parent, member) {
+  const holder = document.createElement("div");
+  holder.className = "avatar";
+  holder.textContent = initials(member?.display_name || member?.name);
+  parent.appendChild(holder);
+  const url = member?.photo_url;
+  if (url) {
+    const img = document.createElement("img");
+    img.className = "avatar";
+    img.alt = "";
+    img.src = url;
+    img.onerror = () => img.replaceWith(holder);
+    holder.replaceWith(img);
+  }
+}
+async function resolveAvatar(path) {
+  if (!path) return null;
+  if (/^https?:\/\//i.test(path)) return path;
+  if (profilePhotoCache.has(path)) return profilePhotoCache.get(path);
+  const {data,error} = await supabase.storage.from("profile-photos").createSignedUrl(path,3600);
+  const url = error ? null : data?.signedUrl || null;
+  profilePhotoCache.set(path,url);
+  return url;
+}
+async function loadMemberDirectory() {
+  // search_members returns a limited directory (up to 30 entries).
+  const {data,error} = await supabase.rpc("search_members",{search_text:""});
+  if (error) {
+    console.warn("Could not load public member names:",error);
+    return;
+  }
+  for (const member of (data || [])) {
+    memberMap.set(member.user_id,{
+      display_name: member.display_name || "Member",
+      avatar_url: member.avatar_url || null
+    });
+  }
+}
+async function getMember(userId) {
+  if (userId === currentUser.id) {
+    const meta = currentUser.user_metadata || {};
+    return {
+      display_name: meta.full_name || meta.name || currentUser.email || "You",
+      avatar_url: meta.avatar_url || null
+    };
+  }
+  return memberMap.get(userId) || {display_name:"Member",avatar_url:null};
+}
+async function displayMessage(message) {
+  if (!message?.id || knownMessageIds.has(message.id)) return;
+  knownMessageIds.add(message.id);
+
+  const member = await getMember(message.user_id);
+  const photo = await resolveAvatar(member.avatar_url);
+  const row = document.createElement("div");
+  const isMine = message.user_id === currentUser.id;
+  row.className = "message" + (isMine ? " own" : "");
+
+  const avatarMember = {display_name:member.display_name,photo_url:photo};
+  addAvatar(row,avatarMember);
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  const sender = document.createElement("strong");
+  sender.textContent = isMine ? "You" : member.display_name;
+  const text = document.createElement("p");
+  text.textContent = message.message || "";
+  const time = document.createElement("small");
+  time.textContent = formatDate(message.created_at);
+  bubble.append(sender,text,time);
+  row.appendChild(bubble);
+  $("messages").appendChild(row);
+  $("messages").scrollTop = $("messages").scrollHeight;
+}
+async function loadMessages() {
+  const {data,error} = await supabase.from("chat_messages")
+    .select("id,user_id,message,created_at")
+    .order("created_at",{ascending:true}).limit(100);
+  if (error) {
+    showStatus("Could not load messages: " + error.message,true);
+    return;
+  }
+  $("messages").innerHTML = "";
+  knownMessageIds.clear();
+  if (!data?.length) {
+    $("messages").innerHTML = '<p class="empty">No messages yet. Start the conversation.</p>';
+    return;
+  }
+  for (const message of data) await displayMessage(message);
+}
+async function sendMessage(event) {
+  event.preventDefault();
+  const input = $("messageInput");
+  const message = input.value.trim();
+  if (!message) return;
+  $("sendButton").disabled = true;
+  showStatus("Sending message...");
+  const {error} = await supabase.from("chat_messages").insert({
+    user_id:currentUser.id,
+    message
+  });
+  $("sendButton").disabled = false;
+  if (error) {
+    showStatus("Message failed: " + error.message,true);
+    return;
+  }
+  input.value = "";
+  showStatus("Message sent.");
+  input.focus();
+}
+async function loadAnnouncements() {
+  const {data,error} = await supabase.from("announcements")
+    .select("title,message,created_at")
+    .order("created_at",{ascending:false}).limit(10);
+  if (error) {
+    $("announcements").innerHTML = '<p class="empty">Announcements are unavailable.</p>';
+    console.warn("Announcements:",error);
+    return;
+  }
+  $("announcements").innerHTML = "";
+  if (!data?.length) {
+    $("announcements").innerHTML = '<p class="empty">There are no announcements yet.</p>';
+    return;
+  }
+  data.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "announcement";
+    const title = document.createElement("strong");
+    title.textContent = item.title || "Announcement";
+    const message = document.createElement("p");
+    message.textContent = item.message || "";
+    const date = document.createElement("small");
+    date.textContent = new Date(item.created_at).toLocaleDateString();
+    card.append(title,message,date);
+    $("announcements").appendChild(card);
+  });
+}
+async function logout() {
+  if (chatChannel) await supabase.removeChannel(chatChannel);
+  if (announcementChannel) await supabase.removeChannel(announcementChannel);
+  await supabase.auth.signOut();
+  location.href = "./index.html";
+}
+async function startChat() {
+  const {data,error} = await supabase.auth.getUser();
+  if (error || !data.user) {
+    location.href = "./index.html";
+    return;
+  }
+  currentUser = data.user;
+  $("userEmail").textContent = currentUser.email || "Signed-in member";
+
+  await loadMemberDirectory();
+  await loadMessages();
+  await loadAnnouncements();
+
+  chatChannel = supabase.channel("public-chat-live")
+    .on("postgres_changes",{
+      event:"INSERT",schema:"public",table:"chat_messages"
+    },payload => displayMessage(payload.new))
+    .subscribe(state => {
+      if (state === "SUBSCRIBED") showStatus("Connected to the community chat.");
+      if (state === "CHANNEL_ERROR" || state === "TIMED_OUT")
+        showStatus("Live connection interrupted. Try refreshing.",true);
+    });
+
+  announcementChannel = supabase.channel("public-announcements-live")
+    .on("postgres_changes",{
+      event:"INSERT",schema:"public",table:"announcements"
+    },() => loadAnnouncements())
+    .subscribe();
+}
+
+$("chatForm").addEventListener("submit",sendMessage);
+$("logoutButton").addEventListener("click",logout);
+$("refreshButton").addEventListener("click",async () => {
+  await loadMemberDirectory();
+  await loadMessages();
+  await loadAnnouncements();
+  showStatus("Chat refreshed.");
+});
+startChat();
+</script>
+</body>
 </html>
