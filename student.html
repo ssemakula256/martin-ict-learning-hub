@@ -1251,30 +1251,32 @@ async function loadMaterials() {
 
 /* MATERIAL VIEWER */
 
-async function previewMaterial(material) {
+async function async function previewMaterial(material) {
 
     selectedMaterial = material;
+
+    const area = $('previewArea');
 
     $('previewTitle').textContent =
         material.original_name || 'Material Preview';
 
-    const area = $('previewArea');
-
-    area.innerHTML = '<p>Preparing your material...</p>';
+    area.innerHTML = '<p>Opening material...</p>';
 
     $('previewModal').classList.add('open');
+
+    // Remove previous temporary preview
+    if (selectedPreviewObjectURL) {
+        URL.revokeObjectURL(selectedPreviewObjectURL);
+        selectedPreviewObjectURL = null;
+    }
 
     const { data, error } = await supabase.storage
         .from('lesson-recordings')
         .createSignedUrl(material.stored_name, 3600);
 
     if (error || !data?.signedUrl) {
-
-        area.textContent =
-            'Unable to open this material. Please check its storage location and permissions.';
-
+        area.textContent = 'Unable to access this material.';
         console.error(error);
-
         return;
     }
 
@@ -1284,29 +1286,10 @@ async function previewMaterial(material) {
 
     area.innerHTML = '';
 
-    /* PDF */
-
-    if (category === 'pdf') {
-
-        const frame = document.createElement('iframe');
-
-        frame.src = selectedMaterialURL;
-
-        frame.title = 'PDF Viewer';
-
-        area.appendChild(frame);
-
-    }
-
-    /* WORD, POWERPOINT, EXCEL */
-
-    else if (
-        ['word', 'powerpoint', 'excel'].includes(category)
-    ) {
+    // OFFICE DOCUMENTS
+    if (['word', 'powerpoint', 'excel'].includes(category)) {
 
         const frame = document.createElement('iframe');
-
-        frame.title = 'Office Document Viewer';
 
         frame.src =
             'https://view.officeapps.live.com/op/embed.aspx?src=' +
@@ -1315,84 +1298,128 @@ async function previewMaterial(material) {
         frame.style.width = '100%';
         frame.style.height = '100%';
         frame.style.minHeight = '500px';
-        frame.style.border = 'none';
 
         area.appendChild(frame);
 
+        return;
     }
 
-    /* IMAGES */
+    // FETCH FILE FOR INLINE PREVIEW
+    try {
 
-    else if (category === 'image') {
+        const response = await fetch(selectedMaterialURL);
 
-        const image = document.createElement('img');
+        if (!response.ok) {
+            throw new Error('File could not be retrieved.');
+        }
 
-        image.src = selectedMaterialURL;
+        const originalBlob = await response.blob();
 
-        image.alt = material.original_name;
+        const mimeTypes = {
+            pdf: 'application/pdf',
+            image: originalBlob.type || 'image/jpeg',
+            video: originalBlob.type || 'video/mp4',
+            audio: originalBlob.type || 'audio/mpeg',
+            text: 'text/plain'
+        };
 
-        area.appendChild(image);
-
-    }
-
-    /* VIDEO */
-
-    else if (category === 'video') {
-
-        const video = document.createElement('video');
-
-        video.src = selectedMaterialURL;
-
-        video.controls = true;
-
-        video.playsInline = true;
-
-        area.appendChild(video);
-
-    }
-
-    /* AUDIO */
-
-    else if (category === 'audio') {
-
-        const audio = document.createElement('audio');
-
-        audio.src = selectedMaterialURL;
-
-        audio.controls = true;
-
-        area.appendChild(audio);
-
-    }
-
-    /* TEXT AND CSV */
-
-    else if (category === 'text') {
-
-        const pre = document.createElement('pre');
-
-        area.appendChild(pre);
-
-        try {
-
-            const response = await fetch(selectedMaterialURL);
-
-            if (!response.ok) {
-                throw new Error('Could not retrieve file.');
+        const blob = new Blob(
+            [originalBlob],
+            {
+                type: mimeTypes[category] ||
+                      originalBlob.type ||
+                      'application/octet-stream'
             }
+        );
 
-            pre.textContent = await response.text();
+        selectedPreviewObjectURL =
+            URL.createObjectURL(blob);
 
-        } catch (error) {
+        // PDF
+        if (category === 'pdf') {
 
-            pre.textContent =
-                'Unable to display this text file.';
+            const frame = document.createElement('iframe');
 
-            console.error(error);
+            frame.src = selectedPreviewObjectURL;
+
+            frame.style.width = '100%';
+            frame.style.height = '100%';
+
+            area.appendChild(frame);
 
         }
 
+        // IMAGE
+        else if (category === 'image') {
+
+            const image = document.createElement('img');
+
+            image.src = selectedPreviewObjectURL;
+
+            image.style.maxWidth = '100%';
+
+            image.style.maxHeight = '100%';
+
+            area.appendChild(image);
+
+        }
+
+        // VIDEO
+        else if (category === 'video') {
+
+            const video = document.createElement('video');
+
+            video.src = selectedPreviewObjectURL;
+
+            video.controls = true;
+
+            video.playsInline = true;
+
+            area.appendChild(video);
+
+        }
+
+        // AUDIO
+        else if (category === 'audio') {
+
+            const audio = document.createElement('audio');
+
+            audio.src = selectedPreviewObjectURL;
+
+            audio.controls = true;
+
+            area.appendChild(audio);
+
+        }
+
+        // TEXT
+        else if (category === 'text') {
+
+            const pre = document.createElement('pre');
+
+            pre.textContent = await blob.text();
+
+            area.appendChild(pre);
+
+        }
+
+        else {
+
+            area.textContent =
+                'This file format is not supported for online preview.';
+
+        }
+
+    } catch (error) {
+
+        area.textContent =
+            'Unable to preview this file. Please try again.';
+
+        console.error(error);
+
     }
+
+}
 
     /* UNSUPPORTED FILE */
 
