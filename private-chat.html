@@ -3,252 +3,117 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b50">
 <title>Private Messages | MARTIN ICT LEARNING HUB</title>
 
-<script type="module" src="./supabase.js"></script>
-
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: #f2f5fa;
-    color: #17243a;
-}
-
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f2f5fa; color: #17243a; }
 header {
-    background: #102b50;
-    color: white;
-    padding: 18px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    background: #102b50; color: white; padding: 16px 20px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
 }
-
-header h2 {
-    font-size: 19px;
-}
-
-header a {
-    color: white;
-    text-decoration: none;
-}
-
+header h2 { font-size: 18px; }
+header a { color: white; text-decoration: none; font-size: 14px; }
 .container {
-    max-width: 1150px;
-    margin: 25px auto;
-    padding: 12px;
-    display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: 18px;
+    max-width: 1150px; margin: 22px auto; padding: 12px;
+    display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 18px;
 }
-
-.panel {
-    background: white;
-    border-radius: 12px;
-    padding: 18px;
-    box-shadow: 0 3px 12px #00000010;
+.panel { background: white; border-radius: 12px; padding: 18px; box-shadow: 0 3px 12px #00000010; min-width: 0; }
+.panel h3 { margin-bottom: 14px; }
+input[type="search"], input[type="text"] {
+    width: 100%; padding: 12px; border: 1px solid #d5dce7;
+    border-radius: 7px; margin-bottom: 12px; font-size: 14px;
 }
-
-.panel h3 {
-    margin-bottom: 15px;
-}
-
-input {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #d5dce7;
-    border-radius: 7px;
-    margin-bottom: 12px;
-    font-size: 14px;
-}
-
 button {
-    background: #1765bd;
-    color: white;
-    border: none;
-    padding: 11px 15px;
-    border-radius: 7px;
-    cursor: pointer;
+    background: #1765bd; color: white; border: 0; padding: 11px 15px;
+    border-radius: 7px; cursor: pointer;
 }
-
-button:disabled {
-    opacity: .5;
-    cursor: not-allowed;
-}
-
+button:disabled { opacity: .5; cursor: not-allowed; }
 .member, .conversation {
-    padding: 12px;
-    border-bottom: 1px solid #edf0f5;
-    cursor: pointer;
-    display: flex;
-    gap: 10px;
-    align-items: center;
+    padding: 11px; border-bottom: 1px solid #edf0f5; cursor: pointer;
+    display: flex; gap: 10px; align-items: center; border-radius: 7px;
 }
-
-.member:hover, .conversation:hover {
-    background: #f1f6fc;
-}
-
+.member:hover, .conversation:hover, .conversation.active { background: #f1f6fc; }
 .avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    object-fit: cover;
-    background: #dce5f1;
+    width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%;
+    object-fit: cover; background: #dce5f1; display: grid; place-items: center;
+    color: #17365f; font-weight: bold;
 }
-
-.member-name {
-    font-weight: bold;
-}
-
-.small {
-    font-size: 12px;
-    color: #78869a;
-    margin-top: 4px;
-}
-
+.member-name { font-weight: bold; }
+.small { font-size: 12px; color: #78869a; margin-top: 4px; }
 #messages {
-    height: 430px;
-    overflow-y: auto;
-    padding: 12px;
-    background: #f7f9fc;
-    border-radius: 8px;
-    margin-bottom: 12px;
+    height: 430px; overflow-y: auto; padding: 12px; background: #f7f9fc;
+    border-radius: 8px; margin-bottom: 12px; border: 1px solid #edf0f5;
 }
-
 .message {
-    background: white;
-    border: 1px solid #e5eaf1;
-    padding: 11px;
-    border-radius: 9px;
-    margin-bottom: 10px;
-    max-width: 85%;
+    background: white; border: 1px solid #e5eaf1; padding: 11px;
+    border-radius: 9px; margin-bottom: 10px; max-width: 85%; overflow-wrap: anywhere;
 }
-
-.message.mine {
-    margin-left: auto;
-    background: #e3efff;
-}
-
-.message strong {
-    font-size: 13px;
-}
-
-.message p {
-    margin-top: 6px;
-    overflow-wrap: anywhere;
-}
-
-.message time {
-    display: block;
-    margin-top: 6px;
-    font-size: 11px;
-    color: #78869a;
-}
-
-.send-area {
-    display: flex;
-    gap: 8px;
-}
-
-.send-area input {
-    margin: 0;
-}
-
-#status {
-    margin: 10px 0;
-    font-size: 13px;
-    color: #52647c;
-}
-
-.empty {
-    text-align: center;
-    color: #7c899b;
-    padding: 25px 10px;
-}
-
+.message.mine { margin-left: auto; background: #e3efff; }
+.message strong { font-size: 13px; }
+.message p { margin-top: 6px; white-space: pre-wrap; }
+.message time { display: block; margin-top: 6px; font-size: 11px; color: #78869a; }
+.message a { display: inline-block; margin-top: 8px; color: #145ca8; }
+.send-area { display: flex; gap: 8px; align-items: center; }
+.send-area input[type="text"] { margin: 0; min-width: 0; }
+.send-tools { display: flex; gap: 8px; align-items: center; margin-top: 9px; flex-wrap: wrap; }
+.send-tools label { font-size: 13px; color: #52647c; cursor: pointer; }
+#attachmentInput { max-width: 100%; font-size: 12px; }
+#status { margin: 10px 0; font-size: 13px; color: #52647c; }
+.empty { text-align: center; color: #7c899b; padding: 25px 10px; font-size: 14px; }
+hr { margin: 20px 0; border: 0; border-top: 1px solid #eee; }
 @media(max-width: 750px) {
-    .container {
-        grid-template-columns: 1fr;
-    }
-
-    #messages {
-        height: 350px;
-    }
+    .container { grid-template-columns: 1fr; }
+    #messages { height: 350px; }
+    header { align-items: flex-start; flex-direction: column; }
 }
 </style>
 </head>
-
 <body>
 
 <header>
     <h2>MARTIN ICT LEARNING HUB</h2>
-    <a href="student.html">Back to Dashboard</a>
+    <a href="student.html">← Back to Dashboard</a>
 </header>
 
 <div class="container">
-
     <aside class="panel">
-
         <h3>Find Members</h3>
-
-        <input
-            type="search"
-            id="memberSearch"
-            placeholder="Search member name..."
-        >
-
+        <input type="search" id="memberSearch" placeholder="Search member name..." autocomplete="off">
         <div id="memberResults">
             <p class="empty">Search for a member to start chatting.</p>
         </div>
 
-        <hr style="margin:20px 0;border:0;border-top:1px solid #eee;">
-
+        <hr>
         <h3>Your Conversations</h3>
-
         <div id="conversationList">
             <p class="empty">Loading conversations...</p>
         </div>
-
     </aside>
 
     <main class="panel">
-
         <h3 id="chatTitle">Private Messages</h3>
-
-        <div id="status">
-            Select a conversation to begin.
-        </div>
-
-        <div id="messages">
-            <p class="empty">Your messages will appear here.</p>
+        <div id="status" role="status" aria-live="polite">Select a conversation to begin.</div>
+        <div id="messages" aria-live="polite">
+            <p class="empty">Select a member or conversation. Your messages will appear here.</p>
         </div>
 
         <form class="send-area" id="sendForm">
-            <input
-                type="text"
-                id="messageInput"
-                placeholder="Write a message..."
-                maxlength="4000"
-                autocomplete="off"
-                disabled
-                required
-            >
-
+            <input type="text" id="messageInput" placeholder="Write a message..."
+                   maxlength="4000" autocomplete="off" disabled>
             <button id="sendButton" disabled>Send</button>
         </form>
-
+        <div class="send-tools">
+            <label for="attachmentInput">Attach a file (max 10 MB):</label>
+            <input type="file" id="attachmentInput"
+                   accept="image/jpeg,image/png,image/webp,application/pdf,text/plain" disabled>
+        </div>
+        <p class="small">Only share appropriate files. Never share passwords or private account details.</p>
     </main>
-
 </div>
 
 <script type="module">
-
 import { supabase } from "./supabase.js";
 
 const memberSearch = document.getElementById("memberSearch");
@@ -260,47 +125,48 @@ const statusBox = document.getElementById("status");
 const messageInput = document.getElementById("messageInput");
 const sendButton = document.getElementById("sendButton");
 const sendForm = document.getElementById("sendForm");
+const attachmentInput = document.getElementById("attachmentInput");
+
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const ALLOWED_TYPES = [
+    "image/jpeg", "image/png", "image/webp",
+    "application/pdf", "text/plain"
+];
 
 let currentUser = null;
 let activeConversation = null;
 let messageChannel = null;
 let messageCache = [];
 let memberCache = [];
+let activeMemberMap = {};
+let conversationCache = [];
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
     })[char]);
 }
 
 function initials(name) {
-    return String(name || "M")
-        .trim()
-        .charAt(0)
-        .toUpperCase();
+    return String(name || "M").trim().charAt(0).toUpperCase();
 }
 
-function avatarHTML(member) {
-    if (member.avatar_url) {
-        return `
-            <img
-                class="avatar"
-                src="${escapeHTML(member.avatar_url)}"
-                alt=""
-            >
-        `;
-    }
+async function avatarSource(member) {
+    const path = member?.avatar_url;
+    if (!path) return null;
+    if (/^https?:\/\//i.test(path)) return path;
+    const { data, error } = await supabase.storage
+        .from("profile-photos").createSignedUrl(path, 3600);
+    if (error) return null;
+    return data?.signedUrl || null;
+}
 
-    return `
-        <div class="avatar"
-             style="display:grid;place-items:center;font-weight:bold;">
-            ${escapeHTML(initials(member.display_name))}
-        </div>
-    `;
+async function avatarHTML(member) {
+    const url = await avatarSource(member);
+    if (url) {
+        return `<img class="avatar" src="${escapeHTML(url)}" alt="">`;
+    }
+    return `<div class="avatar">${escapeHTML(initials(member?.display_name))}</div>`;
 }
 
 function formatTime(date) {
@@ -308,280 +174,238 @@ function formatTime(date) {
 }
 
 async function start() {
-
     const { data, error } = await supabase.auth.getUser();
-
     if (error || !data.user) {
         location.href = "index.html";
         return;
     }
-
     currentUser = data.user;
-
     await loadConversations();
 }
 
 async function searchMembers() {
-
     const query = memberSearch.value.trim();
-
-    if (query.length < 1) {
-        memberResults.innerHTML =
-            '<p class="empty">Enter a member name.</p>';
+    if (!query) {
+        memberResults.innerHTML = '<p class="empty">Enter a member name.</p>';
         return;
     }
 
-    memberResults.innerHTML =
-        '<p class="empty">Searching...</p>';
-
-    const { data, error } = await supabase.rpc(
-        "search_members",
-        { search_text: query }
-    );
+    memberResults.innerHTML = '<p class="empty">Searching...</p>';
+    const { data, error } = await supabase.rpc("search_members", {
+        search_text: query
+    });
 
     if (error) {
-        memberResults.textContent = "Could not search members.";
-        console.error(error);
+        memberResults.textContent = "Could not search members. Please try again.";
+        console.error("Member search:", error);
         return;
     }
 
     memberCache = data || [];
-
     if (!memberCache.length) {
-        memberResults.innerHTML =
-            '<p class="empty">No members found.</p>';
+        memberResults.innerHTML = '<p class="empty">No members found.</p>';
         return;
     }
 
-    memberResults.innerHTML = memberCache.map((member, index) => `
-        <div class="member" data-index="${index}">
-            ${avatarHTML(member)}
+    memberResults.innerHTML = "";
+    for (let index = 0; index < memberCache.length; index++) {
+        const member = memberCache[index];
+        const row = document.createElement("div");
+        row.className = "member";
+        row.innerHTML = `
+            ${await avatarHTML(member)}
             <div>
-                <div class="member-name">
-                    ${escapeHTML(member.display_name)}
-                </div>
-                <div class="small">
-                    ${escapeHTML(member.member_role || "Member")}
-                </div>
-            </div>
-        </div>
-    `).join("");
-
-    memberResults.querySelectorAll(".member").forEach(item => {
-        item.addEventListener("click", () => {
-            const member = memberCache[Number(item.dataset.index)];
-            openPrivateConversation(member);
-        });
-    });
+                <div class="member-name">${escapeHTML(member.display_name || "Member")}</div>
+                <div class="small">${escapeHTML(member.member_role || "Member")}</div>
+            </div>`;
+        row.addEventListener("click", () => openPrivateConversation(member));
+        memberResults.appendChild(row);
+    }
 }
 
 async function openPrivateConversation(member) {
-
     statusBox.textContent = "Opening conversation...";
-
-    const { data, error } = await supabase.rpc(
-        "create_conversation",
-        {
-            p_member_ids: [member.user_id],
-            p_title: null,
-            p_is_group: false
-        }
-    );
+    const { data, error } = await supabase.rpc("create_conversation", {
+        p_member_ids: [member.user_id],
+        p_title: null,
+        p_is_group: false
+    });
 
     if (error) {
-        statusBox.textContent =
-            "Could not open conversation. Check the database permissions.";
-        console.error(error);
+        statusBox.textContent = "Could not open conversation. Please check database permissions.";
+        console.error("Create conversation:", error);
         return;
     }
 
+    // The RPC returns the conversation UUID.
     const conversationId = data;
-
     await loadConversations();
-    await openConversation(conversationId, member.display_name);
+    await openConversation(conversationId, member.display_name || "Private Chat");
 }
 
 async function loadConversations() {
+    const { data: memberships, error: membershipError } = await supabase
+        .from("conversation_members")
+        .select("conversation_id")
+        .eq("user_id", currentUser.id);
 
-    const { data: memberships, error: memberError } =
-        await supabase
-            .from("conversation_members")
-            .select("conversation_id")
-            .eq("user_id", currentUser.id);
-
-    if (memberError) {
-        conversationList.textContent =
-            "Could not load conversations.";
-        console.error(memberError);
+    if (membershipError) {
+        conversationList.textContent = "Could not load conversations.";
+        console.error("Conversation memberships:", membershipError);
         return;
     }
 
-    const ids = [...new Set(
-        (memberships || []).map(row => row.conversation_id)
-    )];
-
+    const ids = [...new Set((memberships || []).map(row => row.conversation_id))];
     if (!ids.length) {
-        conversationList.innerHTML =
-            '<p class="empty">No conversations yet.</p>';
+        conversationCache = [];
+        conversationList.innerHTML = '<p class="empty">No conversations yet.</p>';
         return;
     }
 
     const { data: conversations, error } = await supabase
         .from("conversations")
-        .select("*")
+        .select("id,title,is_group,created_at")
         .in("id", ids)
         .order("created_at", { ascending: false });
 
     if (error) {
-        conversationList.textContent =
-            "Could not load conversations.";
-        console.error(error);
+        conversationList.textContent = "Could not load conversations.";
+        console.error("Conversations:", error);
         return;
     }
 
-    conversationList.innerHTML = conversations.map((conversation, index) => `
-        <div class="conversation" data-index="${index}">
+    conversationCache = conversations || [];
+    conversationList.innerHTML = "";
+
+    conversationCache.forEach((conversation, index) => {
+        const row = document.createElement("div");
+        row.className = "conversation" +
+            (conversation.id === activeConversation ? " active" : "");
+        row.innerHTML = `
             <div>
-                <strong>
-                    ${escapeHTML(
-                        conversation.title ||
-                        (conversation.is_group ? "Group Chat" : "Private Chat")
-                    )}
-                </strong>
-                <div class="small">Open conversation</div>
-            </div>
-        </div>
-    `).join("");
-
-    conversationList.querySelectorAll(".conversation").forEach(item => {
-        item.addEventListener("click", () => {
-            const conversation =
-                conversations[Number(item.dataset.index)];
-
-            openConversation(
-                conversation.id,
-                conversation.title ||
-                (conversation.is_group ? "Group Chat" : "Private Chat")
-            );
+                <strong>${escapeHTML(conversation.title ||
+                    (conversation.is_group ? "Group Chat" : "Private Chat"))}</strong>
+                <div class="small">${conversation.is_group ? "Group conversation" : "Private conversation"}</div>
+            </div>`;
+        row.addEventListener("click", () => {
+            const title = conversation.title ||
+                (conversation.is_group ? "Group Chat" : "Private Chat");
+            openConversation(conversation.id, title);
         });
+        conversationList.appendChild(row);
     });
 }
 
 async function openConversation(conversationId, title) {
-
     activeConversation = conversationId;
-
     chatTitle.textContent = title;
     statusBox.textContent = "Loading messages...";
     messageInput.disabled = false;
     sendButton.disabled = false;
+    attachmentInput.disabled = false;
+    messageCache = [];
+    activeMemberMap = {};
 
     if (messageChannel) {
         await supabase.removeChannel(messageChannel);
         messageChannel = null;
     }
 
-    const { data: members, error: memberError } =
-        await supabase.rpc(
-            "get_conversation_members",
-            { p_conversation_id: conversationId }
-        );
+    const { data: members, error: memberError } = await supabase.rpc(
+        "get_conversation_members",
+        { p_conversation_id: conversationId }
+    );
 
     if (memberError) {
         statusBox.textContent = "Could not load conversation members.";
-        console.error(memberError);
+        console.error("Conversation members:", memberError);
         return;
     }
 
-    const memberMap = {};
-
     (members || []).forEach(member => {
-        memberMap[member.user_id] = member;
+        activeMemberMap[member.user_id] = member;
     });
 
-    await loadMessages(memberMap);
+    await loadMessages();
 
+    // Subscribe after the initial load; duplicate IDs are filtered below.
     messageChannel = supabase
         .channel("private-chat-" + conversationId)
-        .on(
-            "postgres_changes",
-            {
-                event: "INSERT",
-                schema: "public",
-                table: "private_messages",
-                filter: "conversation_id=eq." + conversationId
-            },
-            payload => {
-                displayMessage(payload.new, memberMap);
+        .on("postgres_changes", {
+            event: "INSERT",
+            schema: "public",
+            table: "private_messages",
+            filter: "conversation_id=eq." + conversationId
+        }, payload => displayMessage(payload.new))
+        .subscribe((state) => {
+            if (state === "SUBSCRIBED") statusBox.textContent = "Live conversation";
+            if (state === "CHANNEL_ERROR" || state === "TIMED_OUT") {
+                statusBox.textContent = "Live connection interrupted. Refresh this page if messages stop arriving.";
             }
-        )
-        .subscribe();
+        });
 
-    statusBox.textContent = "Live conversation";
+    await loadConversations();
 }
 
-async function loadMessages(memberMap) {
-
-    messagesBox.innerHTML =
-        '<p class="empty">Loading messages...</p>';
-
+async function loadMessages() {
+    messagesBox.innerHTML = '<p class="empty">Loading messages...</p>';
     const { data, error } = await supabase
         .from("private_messages")
-        .select("*")
+        .select("id,conversation_id,sender_id,message,created_at,attachment_path,attachment_name,attachment_type")
         .eq("conversation_id", activeConversation)
         .order("created_at", { ascending: true })
         .limit(200);
 
     if (error) {
         messagesBox.textContent = "Could not load messages.";
-        console.error(error);
+        console.error("Messages:", error);
         return;
     }
 
-    messageCache = data || [];
-
     messagesBox.innerHTML = "";
-
-    messageCache.forEach(message => {
-        displayMessage(message, memberMap);
-    });
-
+    messageCache = [];
+    for (const message of (data || [])) {
+        await displayMessage(message);
+    }
     scrollMessages();
 }
 
-function displayMessage(message, memberMap) {
-
-    if (messageCache.some(item => item.id === message.id)) {
-        return;
-    }
-
+async function displayMessage(message) {
+    if (!message || messageCache.some(item => item.id === message.id)) return;
     messageCache.push(message);
 
-    const sender = memberMap[message.sender_id] || {
-        display_name:
-            message.sender_id === currentUser.id ? "You" : "Member"
-    };
-
-      };
-
-      const isMine = message.sender_id === currentUser.id;
+    const sender = activeMemberMap[message.sender_id] || {};
+    const senderName = message.sender_id === currentUser.id
+        ? "You"
+        : (sender.display_name || "Member");
 
     const box = document.createElement("div");
+    box.className = "message" + (message.sender_id === currentUser.id ? " mine" : "");
 
-    box.className = "message" + (isMine ? " mine" : "");
+    const safeText = escapeHTML(message.message || "");
+    let attachmentHTML = "";
 
-    const senderName = isMine
-        ? "You"
-        : sender.display_name;
+    if (message.attachment_path) {
+        const { data, error } = await supabase.storage
+            .from("chat-attachments")
+            .createSignedUrl(message.attachment_path, 300);
+
+        if (!error && data?.signedUrl) {
+            attachmentHTML = `<a href="${escapeHTML(data.signedUrl)}" target="_blank" rel="noopener">
+                Open attachment: ${escapeHTML(message.attachment_name || "file")}
+            </a>`;
+        } else {
+            attachmentHTML = `<span class="small">Attachment is unavailable.</span>`;
+        }
+    }
 
     box.innerHTML = `
         <strong>${escapeHTML(senderName)}</strong>
-        <p>${escapeHTML(message.message)}</p>
+        ${safeText ? `<p>${safeText}</p>` : ""}
+        ${attachmentHTML}
         <time>${escapeHTML(formatTime(message.created_at))}</time>
     `;
-
     messagesBox.appendChild(box);
-
     scrollMessages();
 }
 
@@ -589,45 +413,71 @@ function scrollMessages() {
     messagesBox.scrollTop = messagesBox.scrollHeight;
 }
 
+async function uploadAttachment(file) {
+    if (!file) return null;
+    if (file.size > MAX_FILE_SIZE) {
+        throw new Error("The selected file is larger than 10 MB.");
+    }
+    if (!ALLOWED_TYPES.includes(file.type)) {
+        throw new Error("File type not supported. Choose JPG, PNG, WEBP, PDF or TXT.");
+    }
+
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = `${currentUser.id}/${crypto.randomUUID()}-${safeName}`;
+    const { error } = await supabase.storage
+        .from("chat-attachments")
+        .upload(path, file, { contentType: file.type, upsert: false });
+
+    if (error) throw error;
+    return { path, name: file.name, type: file.type };
+}
+
 sendForm.addEventListener("submit", async event => {
-
     event.preventDefault();
-
     const message = messageInput.value.trim();
+    const file = attachmentInput.files?.[0];
 
-    if (!message || !activeConversation) return;
+    if ((!message && !file) || !activeConversation) return;
 
     sendButton.disabled = true;
+    statusBox.textContent = "Sending message...";
 
-    const { error } = await supabase
-        .from("private_messages")
-        .insert({
+    try {
+        const attachment = file ? await uploadAttachment(file) : null;
+        const insertData = {
             conversation_id: activeConversation,
             sender_id: currentUser.id,
             message: message
-        });
+        };
 
-    if (error) {
-        statusBox.textContent = "Message could not be sent.";
-        console.error(error);
-    } else {
+        if (attachment) {
+            insertData.attachment_path = attachment.path;
+            insertData.attachment_name = attachment.name;
+            insertData.attachment_type = attachment.type;
+        }
+
+        const { error } = await supabase.from("private_messages").insert(insertData);
+        if (error) throw error;
+
         messageInput.value = "";
+        attachmentInput.value = "";
         statusBox.textContent = "Message sent.";
+    } catch (error) {
+        statusBox.textContent = error.message || "Message could not be sent.";
+        console.error("Send message:", error);
+    } finally {
+        sendButton.disabled = false;
+        messageInput.focus();
     }
-
-    sendButton.disabled = false;
-    messageInput.focus();
 });
 
+let searchTimer;
 memberSearch.addEventListener("input", () => {
-    clearTimeout(window.searchTimer);
-
-    window.searchTimer = setTimeout(searchMembers, 400);
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(searchMembers, 350);
 });
 
 start();
-
 </script>
-
 </body>
 </html>
