@@ -362,175 +362,221 @@ footer p { color:#cbd7e7; font-size:12px; margin:5px 0; }
 </footer>
 
 <script type="module">
-import { supabase } from './supabase.js';
+import { supabase } from "./supabase.js";
 
-const $ = id => document.getElementById(id);
+/* MOBILE NAVIGATION */
+const menuToggle = document.getElementById("menuToggle");
+const navLinks = document.getElementById("navLinks");
 
-let currentUser = null;
-let lessonsCache = [];
-let recorder = null;
-let recordedChunks = [];
-let recordingBlob = null;
-let recordingURL = null;
-let displayStream = null;
-let microphoneStream = null;
-let mixedStream = null;
-let audioContext = null;
+menuToggle.addEventListener("click", () => {
+    navLinks.classList.toggle("active");
+});
+navLinks.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => navLinks.classList.remove("active"));
+});
 
-function showMessage(message, type = 'success') {
-    $('notice').textContent = message;
-    $('notice').className = 'message ' + type;
-    $('notice').style.display = 'block';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+/* LOGIN ELEMENTS */
+const loginForm = document.getElementById("loginForm");
+const loginEmail = document.getElementById("loginEmail");
+const loginPassword = document.getElementById("loginPassword");
+const loginButton = document.getElementById("loginButton");
+const loginMessage = document.getElementById("loginMessage");
+
+function showLoginMessage(message, success = false) {
+    loginMessage.textContent = message;
+    loginMessage.style.color = success ? "green" : "red";
 }
 
-function escapeHTML(value) {
-    return String(value ?? '').replace(/[&<>"']/g, char => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-    })[char]);
-}
+/* LOGIN: ADMIN, SUPER ADMIN AND STUDENT */
+loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-function friendlyError(error) {
-    return error?.message || 'An unexpected error occurred.';
-}
+    const email = loginEmail.value.trim();
+    const password = loginPassword.value;
 
-/* CHECK LOGIN AND ADMINISTRATOR ROLE */
-async function checkAdmin() {
-    const { data: { user }, error } =
-        await supabase.auth.getUser();
-
-    if (error || !user) {
-        window.location.href = 'index.html';
-        return false;
+    if (!email || !password) {
+        showLoginMessage("Please enter your email and password.");
+        return;
     }
 
-    const { data: profile, error: profileError } =
-        await supabase
-            .from('profiles')
-            .select('role')
-            .eq('id', user.id)
+    loginButton.disabled = true;
+    loginButton.textContent = "SIGNING IN...";
+    showLoginMessage("Checking your account...", true);
+
+    try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+            email,
+            password
+        });
+
+        if (error) throw error;
+        if (!data.user) throw new Error("Account could not be identified.");
+
+        const { data: profile, error: profileError } = await supabase
+            .from("profiles")
+            .select("role")
+            .eq("id", data.user.id)
             .single();
 
-    const role = String(profile?.role || '')
-        .trim()
-        .toLowerCase();
+        if (profileError) throw profileError;
+        if (!profile || !profile.role) {
+            throw new Error("Your account profile or dashboard role could not be found. Please contact the administrator.");
+        }
 
-    if (
-        profileError ||
-        !['admin', 'super_admin'].includes(role)
-    ) {
+        const role = String(profile.role || "").trim().toLowerCase();
+
+        if (["admin", "super_admin"].includes(role)) {
+            showLoginMessage("Administrator login successful. Opening dashboard...", true);
+            window.location.replace("./admin.html");
+            return;
+        }
+
+        if (role === "student") {
+            showLoginMessage("Student login successful. Opening dashboard...", true);
+            window.location.replace("./student.html");
+            return;
+        }
+
         await supabase.auth.signOut();
+        throw new Error("Your account does not have an approved dashboard role.");
 
-        alert(
-            'Access denied. An administrator account is required.'
-        );
-
-        window.location.href = 'index.html';
-        return false;
+    } catch (error) {
+        console.error("Login error:", error);
+        showLoginMessage(error.message || "Login failed. Please try again.");
+        loginButton.disabled = false;
+        loginButton.textContent = "LOGIN TO LEARNING HUB";
     }
+});
 
-    currentUser = user;
+/* LOAD AVAILABLE LESSONS */
+async function loadCourses() {
+    const courseList = document.getElementById("courseList");
+    try {
+        const { data, error } = await supabase
+            .from("lessons")
+            .select("id, title, topic, description, status")
+            .in("status", ["active", "published"])
+            .order("created_at", { ascending: false });
 
-    $('adminEmail').textContent =
-        'Signed in as: ' +
-        (user.email || 'Administrator') +
-        ' | Role: ' +
-        role.replace('_', ' ').toUpperCase();
+        if (error) throw error;
+        courseList.replaceChildren();
 
-    return true;
+        if (!data || data.length === 0) {
+            courseList.textContent = "New learning lessons will appear here when published.";
+            return;
+        }
+
+        data.forEach(lesson => {
+            const card = document.createElement("article");
+            card.className = "course-card";
+            const title = document.createElement("h3");
+            title.textContent = lesson.title || "Untitled lesson";
+            const topic = document.createElement("p");
+            topic.textContent = "Subject: " + (lesson.topic || "Not specified");
+            const description = document.createElement("p");
+            description.textContent = lesson.description || "Explore this learning lesson.";
+            card.append(title, topic, description);
+            courseList.appendChild(card);
+        });
+    } catch (error) {
+        console.error("Lesson loading error:", error);
+        courseList.textContent = "Learning lessons are temporarily unavailable.";
+    }
 }
 
-/* LOG OUT */
-$('logoutBtn').addEventListener('click', async () => {
-    await stopAndCleanRecording();
-    await supabase.auth.signOut();
-    window.location.href = 'index.html';
-});
+/* LOAD ANNOUNCEMENTS */
+async function loadAnnouncements() {
+    const announcementList = document.getElementById("announcementList");
+    try {
+        const { data, error } = await supabase
+            .from("announcements")
+            .select("id, title, message, created_at")
+            .order("created_at", { ascending: false });
 
-/* CREATE LESSON */
-$('lessonForm').addEventListener('submit', async event => {
-    event.preventDefault();
+        if (error) throw error;
+        announcementList.replaceChildren();
 
-    if (!currentUser) return;
+        if (!data || data.length === 0) {
+            announcementList.textContent = "There are currently no announcements.";
+            return;
+        }
 
-    const lesson = {
-        title: $('lessonTitle').value.trim(),
-        topic: $('lessonTopic').value.trim(),
-        description: $('lessonDescription').value.trim(),
-        room_code: $('roomCode').value.trim(),
-        status: $('lessonStatus').value,
-        created_by: currentUser.id
-    };
-
-    const { error } = await supabase
-        .from('lessons')
-        .insert([lesson]);
-
-    if (error) {
-        showMessage(
-            'Could not create lesson: ' + friendlyError(error),
-            'error'
-        );
-        return;
+        data.forEach(announcement => {
+            const card = document.createElement("article");
+            card.className = "announcement-card";
+            const title = document.createElement("h3");
+            title.textContent = announcement.title || "Announcement";
+            const message = document.createElement("p");
+            message.textContent = announcement.message || "";
+            const date = document.createElement("small");
+            if (announcement.created_at) {
+                date.textContent = new Date(announcement.created_at).toLocaleDateString();
+            }
+            card.append(title, message, date);
+            announcementList.appendChild(card);
+        });
+    } catch (error) {
+        console.error("Announcement loading error:", error);
+        announcementList.textContent = "Announcements are temporarily unavailable.";
     }
+}
 
-    event.target.reset();
+/* INSTALL APP */
+let deferredInstallPrompt = null;
+const installButtons = [
+    document.getElementById("installApp"),
+    document.getElementById("installAppBottom")
+];
 
-    showMessage('Lesson created successfully.');
+function displayInstallButtons(show) {
+    installButtons.forEach(button => {
+        button.hidden = !show;
+        button.style.display = show ? "inline-block" : "none";
+    });
+}
+displayInstallButtons(false);
 
-    await loadLessons();
-});
-
-/* PUBLISH ANNOUNCEMENT */
-$('announcementForm').addEventListener('submit', async event => {
+window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
-
-    if (!currentUser) return;
-
-    const announcement = {
-        title: $('announcementTitle').value.trim(),
-        message: $('announcementMessage').value.trim(),
-        created_by: currentUser.id
-    };
-
-    const { error } = await supabase
-        .from('announcements')
-        .insert([announcement]);
-
-    if (error) {
-        showMessage(
-            'Could not publish announcement: ' +
-            friendlyError(error),
-            'error'
-        );
-        return;
-    }
-
-    event.target.reset();
-
-    showMessage('Announcement published successfully.');
-
-    await loadAnnouncements();
+    deferredInstallPrompt = event;
+    displayInstallButtons(true);
 });
 
-/* LOAD LESSONS */
-async function loadLessons() {
-    const box = $('lessonsList');
+installButtons.forEach(button => {
+    button.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) {
+            alert("Installation is not currently available on this browser.");
+            return;
+        }
+        deferredInstallPrompt.prompt();
+        const result = await deferredInstallPrompt.userChoice;
+        console.log("Installation result:", result.outcome);
+        deferredInstallPrompt = null;
+        displayInstallButtons(false);
+    });
+});
 
-    box.textContent = 'Loading lessons...';
+window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    displayInstallButtons(false);
+    console.log("MARTIN ICT LEARNING HUB installed successfully.");
+});
 
-    const { data, error } = await supabase
-        .from('lessons')
-        .select('*')
-        .order('created_at', { ascending: false });
+/* SERVICE WORKER */
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", async () => {
+        try {
+            await navigator.serviceWorker.register("./sw.js");
+            console.log("Service worker registered successfully.");
+        } catch (error) {
+            console.error("Service worker registration failed:", error);
+        }
+    });
+}
 
-    if (error) {
-        box.textContent =
-            'Could not load lessons: ' + friendly
+/* START HOMEPAGE DATA */
+loadCourses();
+loadAnnouncements();
 </script>
 </body>
 </html>
