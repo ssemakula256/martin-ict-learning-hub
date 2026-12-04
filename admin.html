@@ -216,6 +216,31 @@ footer{text-align:center;background:var(--navy);color:#fff;padding:20px;margin-t
       <div class="app-links"><a href="upload.html">Upload Materials</a><a href="student.html">View Student Dashboard</a><a href="chat.html">Community Chat</a></div>
     </div>
   </section>
+
+  <section class="section" id="liveClassroomSection">
+    <h2>Live Camera Classroom (Jitsi)</h2>
+    <p>Start a live class with camera, microphone, screen sharing and student participation using Jitsi Meet.</p>
+    <label for="jitsiRoomName">Class room name</label>
+    <input id="jitsiRoomName" maxlength="80" placeholder="e.g. martin-ict-mathematics-lesson">
+    <div class="record-controls">
+      <button id="createJitsiRoom" class="secondary" type="button">Create Room Link</button>
+      <button id="joinJitsiRoom" class="primary" type="button">Start / Join Live Class</button>
+      <button id="copyJitsiLink" class="secondary" type="button" disabled>Copy Student Link</button>
+    </div>
+    <p id="jitsiStatus" class="small" aria-live="polite">Create a room link, then share it with your students.</p>
+    <div class="message info" style="display:block">Jitsi opens in a separate tab. Students can join using the same room link. Recording a Jitsi meeting is not automatically enabled on the free public service; use the camera recorder below or a supported recording service with permission.</div>
+    <hr style="margin:18px 0;border:0;border-top:1px solid var(--line)">
+    <h3>Camera Video Recorder</h3>
+    <p class="small">Record a camera-and-microphone video from this device. Allow camera and microphone access when your browser asks.</p>
+    <video id="cameraLivePreview" autoplay muted playsinline style="width:100%;max-height:300px;background:#111;border-radius:7px;margin:12px 0"></video>
+    <div class="record-controls">
+      <button id="cameraStart" class="record-btn" type="button">Start Camera Recording</button>
+      <button id="cameraStop" class="record-btn stop" type="button" disabled>Stop Camera Recording</button>
+    </div>
+    <p id="cameraStatus" class="small" aria-live="polite">Camera is off.</p>
+    <p class="small">After stopping, use the existing Download Recording or Save to Hub buttons in the recording section above. Select a lesson there first if the recording should appear in student materials. The existing 45 MB upload safety limit applies.</p>
+  </section>
+
 </main>
 
 <footer>
@@ -660,7 +685,84 @@ $('saveRecord').addEventListener('click',async()=>{
 window.addEventListener('beforeunload',()=>{
   displayStream?.getTracks().forEach(track=>track.stop());
   microphoneStream?.getTracks().forEach(track=>track.stop());
+  cameraStream?.getTracks().forEach(track=>track.stop());
   if(recordingURL) URL.revokeObjectURL(recordingURL);
+});
+
+
+// Jitsi live classroom: create a shareable room URL and open the meeting.
+let currentJitsiUrl = '';
+function makeRoomName() {
+  const suffix = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,12);
+  return 'martin-ict-' + suffix;
+}
+function getJitsiUrl() {
+  const room = $('jitsiRoomName').value.trim().replace(/[^a-zA-Z0-9_-]/g,'-');
+  if (!room) { $('jitsiStatus').textContent='Enter a room name or select Create Room Link.'; return ''; }
+  $('jitsiRoomName').value = room;
+  currentJitsiUrl = 'https://meet.jit.si/' + encodeURIComponent(room);
+  $('copyJitsiLink').disabled = false;
+  $('jitsiStatus').textContent = 'Student link: ' + currentJitsiUrl;
+  return currentJitsiUrl;
+}
+$('createJitsiRoom').addEventListener('click',()=>{
+  $('jitsiRoomName').value = makeRoomName();
+  getJitsiUrl();
+});
+$('joinJitsiRoom').addEventListener('click',()=>{
+  const url=getJitsiUrl();
+  if(url) window.open(url,'_blank','noopener,noreferrer');
+});
+$('copyJitsiLink').addEventListener('click',async()=>{
+  const url=currentJitsiUrl || getJitsiUrl();
+  if(!url) return;
+  try { await navigator.clipboard.writeText(url); $('jitsiStatus').textContent='Student link copied: '+url; }
+  catch(_) { $('jitsiStatus').textContent='Copy unavailable in this browser. Share this link manually: '+url; }
+});
+
+// Camera recorder reuses the dashboard's existing preview/download/save workflow.
+let cameraStream = null;
+let cameraRecorder = null;
+let cameraChunks = [];
+$('cameraStart').addEventListener('click',async()=>{
+  if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    $('cameraStatus').textContent='Camera recording is not supported in this browser. Try an updated Chrome browser or use the device camera app.';
+    return;
+  }
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+    $('cameraLivePreview').srcObject = cameraStream;
+    cameraChunks=[];
+    const supported=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+    cameraRecorder = new MediaRecorder(cameraStream,supported?{mimeType:supported}:undefined);
+    cameraRecorder.ondataavailable=e=>{if(e.data?.size) cameraChunks.push(e.data);};
+    cameraRecorder.onstop=()=>{
+      recordingBlob = new Blob(cameraChunks,{type:cameraRecorder.mimeType || 'video/webm'});
+      revokeRecordingURL();
+      recordingURL=URL.createObjectURL(recordingBlob);
+      $('recordPreview').src=recordingURL;
+      $('recordPreview').style.display='block';
+      $('recordStatus').textContent='Camera recording ready. Size: '+(recordingBlob.size/1024/1024).toFixed(1)+' MB. Download it or save it to the Hub.';
+      setRecorderState('ready');
+      cameraStream?.getTracks().forEach(t=>t.stop());
+      cameraStream=null;
+      $('cameraLivePreview').srcObject=null;
+      $('cameraStatus').textContent='Camera recording finished.';
+    };
+    cameraRecorder.start(1000);
+    $('cameraStart').disabled=true;
+    $('cameraStop').disabled=false;
+    $('cameraStatus').textContent='Camera recording is in progress. Press Stop Camera Recording when finished.';
+  } catch(error) {
+    $('cameraStatus').textContent='Could not start camera: '+friendlyError(error);
+    cameraStream?.getTracks().forEach(t=>t.stop());
+    cameraStream=null;
+  }
+});
+$('cameraStop').addEventListener('click',()=>{
+  if(cameraRecorder?.state==='recording') cameraRecorder.stop();
+  $('cameraStop').disabled=true;
+  $('cameraStart').disabled=false;
 });
 
 const allowed=await checkAdmin();
