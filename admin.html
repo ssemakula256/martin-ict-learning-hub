@@ -204,9 +204,12 @@ async function checkAdmin() {
   }
   const {data:profile,error:profileError} = await supabase
     .from('profiles').select('role').eq('id',user.id).single();
-  if(profileError || profile?.role !== 'admin') {
+  const role = String(profile?.role || '').trim().toLowerCase();
+
+  if(profileError || !['admin', 'super_admin'].includes(role)) {
+    console.error('Administrator role check failed:', profileError || { role });
     await supabase.auth.signOut();
-    alert('Access denied. An administrator account is required.');
+    alert('Access denied. This account is not assigned the admin or super_admin role. If this is one of the approved Super Administrator accounts, refresh the page and try again.');
     location.href = 'index.html';
     return false;
   }
