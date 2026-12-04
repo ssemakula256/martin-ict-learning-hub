@@ -3,490 +3,487 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b50">
 <title>Admin Dashboard | MARTIN ICT LEARNING HUB</title>
-
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: #f3f6fa;
-    color: #263445;
-}
-
-header {
-    background: #102b50;
-    color: white;
-    padding: 22px;
-}
-
-header h1 {
-    font-size: 23px;
-    margin-bottom: 6px;
-}
-
-header p {
-    color: #d5e2f2;
-}
-
-nav {
-    background: #ffffff;
-    padding: 14px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    border-bottom: 1px solid #ddd;
-}
-
-nav a, nav button {
-    text-decoration: none;
-    background: #eaf0f8;
-    color: #102b50;
-    border: none;
-    padding: 11px 15px;
-    border-radius: 5px;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-nav a:hover, nav button:hover {
-    background: #102b50;
-    color: white;
-}
-
-.container {
-    max-width: 1100px;
-    margin: 25px auto;
-    padding: 15px;
-}
-
-.welcome {
-    background: white;
-    padding: 22px;
-    border-radius: 8px;
-    margin-bottom: 22px;
-    border-left: 5px solid #1769aa;
-}
-
-.section {
-    background: white;
-    padding: 22px;
-    margin-bottom: 22px;
-    border-radius: 8px;
-    box-shadow: 0 2px 7px #0000000d;
-}
-
-h2 {
-    color: #102b50;
-    margin-bottom: 16px;
-    font-size: 20px;
-}
-
-input, textarea, select {
-    width: 100%;
-    padding: 12px;
-    margin: 8px 0 14px;
-    border: 1px solid #cbd5e1;
-    border-radius: 5px;
-    font-size: 15px;
-}
-
-textarea {
-    min-height: 100px;
-    resize: vertical;
-}
-
-.primary {
-    background: #1769aa;
-    color: white;
-    border: none;
-    padding: 12px 18px;
-    border-radius: 5px;
-    cursor: pointer;
-}
-
-.primary:hover {
-    background: #102b50;
-}
-
-.danger {
-    background: #b42318;
-    color: white;
-    border: none;
-    padding: 8px 12px;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-.item {
-    border: 1px solid #dce3ec;
-    padding: 15px;
-    border-radius: 6px;
-    margin: 12px 0;
-    overflow-wrap: anywhere;
-}
-
-.item h3 {
-    color: #1769aa;
-    margin-bottom: 8px;
-}
-
-.item p {
-    margin: 7px 0;
-    line-height: 1.5;
-}
-
-.message {
-    padding: 12px;
-    margin: 12px 0;
-    border-radius: 5px;
-    display: none;
-}
-
-.success {
-    background: #e5f7eb;
-    color: #176b35;
-}
-
-.error {
-    background: #fde8e7;
-    color: #a51d18;
-}
-
-footer {
-    text-align: center;
-    background: #102b50;
-    color: white;
-    padding: 20px;
-    margin-top: 35px;
-}
-
-@media(max-width:600px) {
-    header h1 {
-        font-size: 19px;
-    }
-
-    nav a, nav button {
-        flex: 1 1 45%;
-        text-align: center;
-    }
-}
+:root{--navy:#102b50;--blue:#1769aa;--pale:#f3f6fa;--ink:#263445;--line:#dce3ec;--green:#167344;--red:#b42318}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--pale);color:var(--ink);line-height:1.5}
+header{background:var(--navy);color:#fff;padding:22px max(18px,calc((100% - 1180px)/2))}
+header h1{font-size:23px;margin-bottom:4px}
+header p{color:#d5e2f2}
+nav{background:#fff;padding:12px max(18px,calc((100% - 1180px)/2));display:flex;flex-wrap:wrap;gap:9px;border-bottom:1px solid var(--line)}
+nav a,nav button{display:inline-block;text-decoration:none;background:#eaf0f8;color:var(--navy);border:0;padding:10px 13px;border-radius:5px;font-size:14px;cursor:pointer}
+nav a:hover,nav button:hover{background:var(--navy);color:#fff}
+.container{max-width:1180px;margin:24px auto;padding:0 16px}
+.welcome,.section,.stat{background:#fff;border-radius:9px;box-shadow:0 2px 8px #0000000a}
+.welcome{padding:22px;margin-bottom:20px;border-left:5px solid var(--blue)}
+.welcome h2{color:var(--navy);margin-bottom:5px}
+.section{padding:21px;margin-bottom:20px}
+h2{color:var(--navy);font-size:20px;margin-bottom:14px}
+h3{color:var(--blue);font-size:17px;margin-bottom:7px}
+label{display:block;font-weight:600;margin-top:7px}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #cbd5e1;border-radius:5px;font:inherit;background:#fff}
+textarea{min-height:95px;resize:vertical}
+button{font:inherit}
+.primary,.secondary,.danger,.record-btn{border:0;padding:11px 16px;border-radius:5px;cursor:pointer}
+.primary{background:var(--blue);color:#fff}.primary:hover{background:var(--navy)}
+.secondary{background:#eaf0f8;color:var(--navy)}
+.danger{background:var(--red);color:#fff;padding:8px 12px}
+.record-btn{background:#167344;color:#fff}.record-btn.stop{background:var(--red)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px}
+.stat{padding:17px;border-top:4px solid var(--blue)}
+.stat span{display:block;color:#607086;font-size:13px}
+.stat strong{font-size:26px;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.item{border:1px solid var(--line);padding:14px;border-radius:7px;margin:11px 0;overflow-wrap:anywhere}
+.item p{margin:6px 0}
+.message{padding:12px;margin:12px 0;border-radius:5px;display:none}
+.success{background:#e5f7eb;color:#176b35}.error{background:#fde8e7;color:#a51d18}.info{background:#eaf3ff;color:#174a7e}
+.small{font-size:13px;color:#607086}
+#recordPreview{width:100%;max-height:360px;background:#111;border-radius:7px;margin:12px 0;display:none}
+.record-controls{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0}
+.status-pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#eaf3ff;color:#174a7e;font-size:12px}
+.app-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.app-links a{background:#eaf0f8;color:var(--navy);padding:10px 13px;border-radius:5px;text-decoration:none}
+.app-links a:hover{background:var(--navy);color:#fff}
+footer{text-align:center;background:var(--navy);color:#fff;padding:20px;margin-top:32px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:480px){header h1{font-size:19px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:22px}nav a,nav button{flex:1 1 42%;text-align:center}}
 </style>
 </head>
-
 <body>
-
 <header>
-    <h1>MARTIN ICT LEARNING HUB</h1>
-    <p>Administrator Control Panel</p>
+  <h1>MARTIN ICT LEARNING HUB</h1>
+  <p>Administrator Control Panel</p>
 </header>
-
 <nav>
-    <a href="admin.html">Admin Dashboard</a>
-    <a href="upload.html">Upload Learning Materials</a>
-    <a href="student.html">Student Dashboard</a>
-    <a href="index.html">Home Page</a>
-    <button id="logoutBtn">Logout</button>
+  <a href="admin.html">Admin Dashboard</a>
+  <a href="upload.html">Upload Materials</a>
+  <a href="chat.html">Community Chat</a>
+  <a href="student.html">Student Dashboard</a>
+  <a href="index.html">Home Page</a>
+  <button id="logoutBtn" type="button">Logout</button>
 </nav>
 
 <main class="container">
+  <section class="welcome">
+    <h2>Administrator Dashboard</h2>
+    <p>Manage lessons, learning materials, announcements and lesson recordings.</p>
+    <p id="adminEmail" class="small"></p>
+  </section>
 
-    <div class="welcome">
-        <h2>Administrator Dashboard</h2>
-        <p>Welcome. Manage lessons, learning materials and announcements from this page.</p>
-        <p id="adminEmail"></p>
+  <div id="notice" class="message" role="status" aria-live="polite"></div>
+
+  <section class="stats" aria-label="Dashboard totals">
+    <div class="stat"><span>Total lessons</span><strong id="lessonCount">—</strong></div>
+    <div class="stat"><span>Announcements</span><strong id="announcementCount">—</strong></div>
+    <div class="stat"><span>Learning materials</span><strong id="materialCount">—</strong></div>
+    <div class="stat"><span>Upcoming lessons</span><strong id="upcomingCount">—</strong></div>
+  </section>
+
+  <div class="grid">
+    <section class="section">
+      <h2>Create a Lesson</h2>
+      <form id="lessonForm">
+        <label for="lessonTitle">Lesson title</label>
+        <input id="lessonTitle" maxlength="180" required>
+        <label for="lessonTopic">Topic</label>
+        <input id="lessonTopic" maxlength="180" required>
+        <label for="lessonDescription">Description</label>
+        <textarea id="lessonDescription"></textarea>
+        <label for="roomCode">Room code</label>
+        <input id="roomCode" maxlength="100" required>
+        <label for="lessonStatus">Lesson status</label>
+        <select id="lessonStatus">
+          <option value="scheduled">Scheduled</option>
+          <option value="published">Published</option>
+          <option value="archived">Archived</option>
+        </select>
+        <button class="primary" type="submit">Create Lesson</button>
+      </form>
+    </section>
+
+    <section class="section">
+      <h2>Post an Announcement</h2>
+      <form id="announcementForm">
+        <label for="announcementTitle">Announcement title</label>
+        <input id="announcementTitle" maxlength="180" required>
+        <label for="announcementMessage">Announcement message</label>
+        <textarea id="announcementMessage" required></textarea>
+        <button class="primary" type="submit">Publish Announcement</button>
+      </form>
+    </section>
+  </div>
+
+  <section class="section">
+    <h2>Live Screen Recording</h2>
+    <p>Record a lesson presentation or browser demonstration from this device. Your browser will ask you to choose what to share. Stop sharing or press Stop Recording when finished.</p>
+    <div class="message info" style="display:block">
+      <strong>Important:</strong> Tell participants before recording. Only record screens and voices you have permission to record. Screen capture requires a secure HTTPS page and browser support. Some Android browsers do not support screen capture.
     </div>
+    <label for="recordLesson">Attach recording to a lesson (optional)</label>
+    <select id="recordLesson"><option value="">Loading lessons...</option></select>
+    <label><input id="includeMic" type="checkbox" style="width:auto;margin-right:7px">Include microphone audio (if supported)</label>
+    <div class="record-controls">
+      <button id="startRecord" class="record-btn" type="button">Start Recording</button>
+      <button id="stopRecord" class="record-btn stop" type="button" disabled>Stop Recording</button>
+      <button id="discardRecord" class="secondary" type="button" disabled>Discard Preview</button>
+    </div>
+    <p id="recordStatus" class="small" aria-live="polite">Recorder is ready.</p>
+    <video id="recordPreview" controls playsinline></video>
+    <div class="record-controls">
+      <button id="downloadRecord" class="secondary" type="button" disabled>Download Recording</button>
+      <button id="saveRecord" class="primary" type="button" disabled>Save to Hub</button>
+    </div>
+    <p class="small">Recordings are saved in the private <code>lesson-recordings</code> bucket. If you select a lesson, the recording is also added to that lesson's materials so it can appear in the student materials list. The bucket has a 50 MB limit; this page stops the save if the recording is larger than 45 MB.</p>
+  </section>
 
-    <div id="notice" class="message"></div>
+  <section class="section">
+    <h2>External Screen-Recording Applications</h2>
+    <p>These are optional tools. They are not installed by this dashboard; open the official websites to check device compatibility and installation requirements.</p>
+    <div class="app-links">
+      <a href="https://obsproject.com/" target="_blank" rel="noopener noreferrer">OBS Studio — Windows, macOS and Linux</a>
+      <a href="https://screenity.io/" target="_blank" rel="noopener noreferrer">Screenity — browser screen recorder</a>
+    </div>
+  </section>
 
+  <div class="grid">
     <section class="section">
-        <h2>Create a Lesson</h2>
-
-        <form id="lessonForm">
-            <label>Lesson Title</label>
-            <input type="text" id="lessonTitle" required>
-
-            <label>Topic</label>
-            <input type="text" id="lessonTopic" required>
-
-            <label>Description</label>
-            <textarea id="lessonDescription"></textarea>
-
-            <label>Room Code</label>
-            <input type="text" id="roomCode" required>
-
-            <label>Lesson Status</label>
-            <select id="lessonStatus">
-                <option value="active">Active</option>
-                <option value="upcoming">Upcoming</option>
-                <option value="completed">Completed</option>
-            </select>
-
-            <button class="primary" type="submit">Create Lesson</button>
-        </form>
+      <h2>Manage Lessons</h2>
+      <div id="lessonsList">Loading lessons...</div>
     </section>
-
     <section class="section">
-        <h2>Post an Announcement</h2>
-
-        <form id="announcementForm">
-            <label>Announcement Title</label>
-            <input type="text" id="announcementTitle" required>
-
-            <label>Announcement Message</label>
-            <textarea id="announcementMessage" required></textarea>
-
-            <button class="primary" type="submit">Publish Announcement</button>
-        </form>
+      <h2>Manage Announcements</h2>
+      <div id="announcementsList">Loading announcements...</div>
     </section>
-
-    <section class="section">
-        <h2>Manage Lessons</h2>
-        <div id="lessonsList">Loading lessons...</div>
-    </section>
-
-    <section class="section">
-        <h2>Manage Announcements</h2>
-        <div id="announcementsList">Loading announcements...</div>
-    </section>
-
+  </div>
 </main>
 
 <footer>
-    <p>MARTIN ICT LEARNING HUB</p>
-    <p>Learning • Technology • Innovation</p>
+  <p>MARTIN ICT LEARNING HUB</p>
+  <p>Learning • Technology • Innovation</p>
 </footer>
 
 <script type="module">
 import { supabase } from './supabase.js';
 
-const notice = document.getElementById('notice');
-
+const $ = id => document.getElementById(id);
 let currentUser = null;
+let lessonsCache = [];
+let recorder = null;
+let recordedChunks = [];
+let recordingBlob = null;
+let recordingURL = null;
+let displayStream = null;
+let microphoneStream = null;
+let mixedStream = null;
+let audioContext = null;
 
 function showMessage(message, type = 'success') {
-    notice.textContent = message;
-    notice.className = 'message ' + type;
-    notice.style.display = 'block';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  $('notice').textContent = message;
+  $('notice').className = 'message ' + type;
+  $('notice').style.display = 'block';
+  window.scrollTo({top:0,behavior:'smooth'});
 }
-
 function escapeHTML(value) {
-    return String(value ?? '').replace(/[&<>"']/g, char => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-    })[char]);
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[char]);
+}
+function friendlyError(error) {
+  return error?.message || 'An unexpected error occurred.';
 }
 
 async function checkAdmin() {
-    const { data: { user }, error } = await supabase.auth.getUser();
-
-    if (error || !user) {
-        window.location.href = 'index.html';
-        return false;
-    }
-
-    const { data: profile, error: profileError } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .single();
-
-    if (profileError || profile?.role !== 'admin') {
-        await supabase.auth.signOut();
-        alert('Access denied. Administrator account required.');
-        window.location.href = 'index.html';
-        return false;
-    }
-
-    currentUser = user;
-    document.getElementById('adminEmail').textContent =
-        'Signed in as: ' + user.email;
-
-    return true;
+  const {data:{user},error} = await supabase.auth.getUser();
+  if(error || !user) {
+    location.href = 'index.html';
+    return false;
+  }
+  const {data:profile,error:profileError} = await supabase
+    .from('profiles').select('role').eq('id',user.id).single();
+  if(profileError || profile?.role !== 'admin') {
+    await supabase.auth.signOut();
+    alert('Access denied. An administrator account is required.');
+    location.href = 'index.html';
+    return false;
+  }
+  currentUser = user;
+  $('adminEmail').textContent = 'Signed in as: ' + (user.email || 'Administrator');
+  return true;
 }
 
-document.getElementById('logoutBtn').addEventListener('click', async () => {
-    await supabase.auth.signOut();
-    window.location.href = 'index.html';
+$('logoutBtn').addEventListener('click', async () => {
+  await stopAndCleanRecording();
+  await supabase.auth.signOut();
+  location.href = 'index.html';
 });
 
-document.getElementById('lessonForm').addEventListener('submit', async (event) => {
-    event.preventDefault();
-
-    if (!currentUser) return;
-
-    const lesson = {
-        title: document.getElementById('lessonTitle').value.trim(),
-        topic: document.getElementById('lessonTopic').value.trim(),
-        description: document.getElementById('lessonDescription').value.trim(),
-        room_code: document.getElementById('roomCode').value.trim(),
-        status: document.getElementById('lessonStatus').value,
-        created_by: currentUser.id
-    };
-
-    const { error } = await supabase
-        .from('lessons')
-        .insert([lesson]);
-
-    if (error) {
-        showMessage('Could not create lesson: ' + error.message, 'error');
-        return;
-    }
-
-    event.target.reset();
-    showMessage('Lesson created successfully.');
-    loadLessons();
+$('lessonForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  if(!currentUser) return;
+  const lesson = {
+    title:$('lessonTitle').value.trim(),
+    topic:$('lessonTopic').value.trim(),
+    description:$('lessonDescription').value.trim(),
+    room_code:$('roomCode').value.trim(),
+    status:$('lessonStatus').value,
+    created_by:currentUser.id
+  };
+  const {error} = await supabase.from('lessons').insert([lesson]);
+  if(error) return showMessage('Could not create lesson: ' + friendlyError(error),'error');
+  event.target.reset();
+  showMessage('Lesson created successfully.');
+  await loadLessons();
 });
 
-document.getElementById('announcementForm').addEventListener('submit', async (event) => {
-    event.preventDefault();
-
-    if (!currentUser) return;
-
-    const announcement = {
-        title: document.getElementById('announcementTitle').value.trim(),
-        message: document.getElementById('announcementMessage').value.trim(),
-        created_by: currentUser.id
-    };
-
-    const { error } = await supabase
-        .from('announcements')
-        .insert([announcement]);
-
-    if (error) {
-        showMessage('Could not publish announcement: ' + error.message, 'error');
-        return;
-    }
-
-    event.target.reset();
-    showMessage('Announcement published successfully.');
-    loadAnnouncements();
+$('announcementForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  if(!currentUser) return;
+  const announcement = {
+    title:$('announcementTitle').value.trim(),
+    message:$('announcementMessage').value.trim(),
+    created_by:currentUser.id
+  };
+  const {error} = await supabase.from('announcements').insert([announcement]);
+  if(error) return showMessage('Could not publish announcement: ' + friendlyError(error),'error');
+  event.target.reset();
+  showMessage('Announcement published successfully.');
+  await loadAnnouncements();
 });
 
 async function loadLessons() {
-    const box = document.getElementById('lessonsList');
-    box.textContent = 'Loading lessons...';
-
-    const { data, error } = await supabase
-        .from('lessons')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-    if (error) {
-        box.textContent = 'Could not load lessons: ' + error.message;
-        return;
-    }
-
-    if (!data || data.length === 0) {
-        box.textContent = 'No lessons have been created yet.';
-        return;
-    }
-
-    box.innerHTML = data.map(lesson => `
-        <div class="item">
-            <h3>${escapeHTML(lesson.title)}</h3>
-            <p><strong>Topic:</strong> ${escapeHTML(lesson.topic)}</p>
-            <p><strong>Description:</strong> ${escapeHTML(lesson.description || 'No description')}</p>
-            <p><strong>Room Code:</strong> ${escapeHTML(lesson.room_code)}</p>
-            <p><strong>Status:</strong> ${escapeHTML(lesson.status || 'Not specified')}</p>
-            <button class="danger" data-delete-lesson="${escapeHTML(lesson.id)}">
-                Delete Lesson
-            </button>
-        </div>
-    `).join('');
+  const box = $('lessonsList');
+  box.textContent = 'Loading lessons...';
+  const {data,error} = await supabase.from('lessons').select('*').order('created_at',{ascending:false});
+  if(error) {box.textContent='Could not load lessons: '+friendlyError(error);return;}
+  lessonsCache = data || [];
+  $('lessonCount').textContent = lessonsCache.length;
+  $('upcomingCount').textContent = lessonsCache.filter(x => ['scheduled','upcoming','active'].includes(String(x.status).toLowerCase())).length;
+  const select = $('recordLesson');
+  select.innerHTML = '<option value="">Do not attach to a lesson</option>' + lessonsCache.map(x =>
+    `<option value="${escapeHTML(x.id)}">${escapeHTML(x.title)} (${escapeHTML(x.topic || '')})</option>`
+  ).join('');
+  if(!lessonsCache.length) box.textContent='No lessons have been created yet.';
+  else box.innerHTML = lessonsCache.map(lesson => `
+    <article class="item">
+      <h3>${escapeHTML(lesson.title)}</h3>
+      <p><strong>Topic:</strong> ${escapeHTML(lesson.topic)}</p>
+      <p><strong>Description:</strong> ${escapeHTML(lesson.description || 'No description')}</p>
+      <p><strong>Room code:</strong> ${escapeHTML(lesson.room_code)}</p>
+      <p><strong>Status:</strong> <span class="status-pill">${escapeHTML(lesson.status || 'Not specified')}</span></p>
+      <button class="danger" data-delete-lesson="${escapeHTML(lesson.id)}" type="button">Delete Lesson</button>
+    </article>`).join('');
 }
-
 async function loadAnnouncements() {
-    const box = document.getElementById('announcementsList');
-    box.textContent = 'Loading announcements...';
-
-    const { data, error } = await supabase
-        .from('announcements')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-    if (error) {
-        box.textContent = 'Could not load announcements: ' + error.message;
-        return;
-    }
-
-    if (!data || data.length === 0) {
-        box.textContent = 'No announcements have been published.';
-        return;
-    }
-
-    box.innerHTML = data.map(item => `
-        <div class="item">
-            <h3>${escapeHTML(item.title)}</h3>
-            <p>${escapeHTML(item.message)}</p>
-            <button class="danger" data-delete-announcement="${escapeHTML(item.id)}">
-                Delete Announcement
-            </button>
-        </div>
-    `).join('');
+  const box = $('announcementsList');
+  box.textContent='Loading announcements...';
+  const {data,error} = await supabase.from('announcements').select('*').order('created_at',{ascending:false});
+  if(error) {box.textContent='Could not load announcements: '+friendlyError(error);return;}
+  const items=data||[];
+  $('announcementCount').textContent=items.length;
+  if(!items.length) {box.textContent='No announcements have been published.';return;}
+  box.innerHTML=items.map(item=>`
+    <article class="item">
+      <h3>${escapeHTML(item.title)}</h3>
+      <p>${escapeHTML(item.message)}</p>
+      <p class="small">${item.created_at ? new Date(item.created_at).toLocaleString() : ''}</p>
+      <button class="danger" data-delete-announcement="${escapeHTML(item.id)}" type="button">Delete Announcement</button>
+    </article>`).join('');
+}
+async function loadMaterialCount() {
+  const {count,error} = await supabase.from('materials').select('id',{count:'exact',head:true});
+  $('materialCount').textContent = error ? '—' : (count ?? 0);
+  if(error) console.warn('Material count unavailable:',error.message);
 }
 
-document.getElementById('lessonsList').addEventListener('click', async (event) => {
-    const button = event.target.closest('[data-delete-lesson]');
-    if (!button) return;
-
-    const id = button.dataset.deleteLesson;
-
-    if (!confirm('Are you sure you want to delete this lesson?')) return;
-
-    const { error } = await supabase
-        .from('lessons')
-        .delete()
-        .eq('id', id);
-
-    if (error) {
-        showMessage('Could not delete lesson: ' + error.message, 'error');
-        return;
-    }
-
-    showMessage('Lesson deleted.');
-    loadLessons();
+$('lessonsList').addEventListener('click',async event=>{
+  const button=event.target.closest('[data-delete-lesson]');
+  if(!button) return;
+  if(!confirm('Delete this lesson? Materials linked to it may also be deleted by the database relationship.')) return;
+  const {error}=await supabase.from('lessons').delete().eq('id',button.dataset.deleteLesson);
+  if(error) return showMessage('Could not delete lesson: '+friendlyError(error),'error');
+  showMessage('Lesson deleted.');
+  await Promise.all([loadLessons(),loadMaterialCount()]);
+});
+$('announcementsList').addEventListener('click',async event=>{
+  const button=event.target.closest('[data-delete-announcement]');
+  if(!button) return;
+  if(!confirm('Delete this announcement?')) return;
+  const {error}=await supabase.from('announcements').delete().eq('id',button.dataset.deleteAnnouncement);
+  if(error) return showMessage('Could not delete announcement: '+friendlyError(error),'error');
+  showMessage('Announcement deleted.');
+  await loadAnnouncements();
 });
 
-document.getElementById('announcementsList').addEventListener('click', async (event) => {
-    const button = event.target.closest('[data-delete-announcement]');
-    if (!button) return;
-
-    const id = button.dataset.deleteAnnouncement;
-
-    if (!confirm('Are you sure you want to delete this announcement?')) return;
-
-    const { error } = await supabase
-        .from('announcements')
-        .delete()
-        .eq('id', id);
-
-    if (error) {
-        showMessage('Could not delete announcement: ' + error.message, 'error');
-        return;
+/* Browser screen capture */
+function setRecorderState(state) {
+  $('startRecord').disabled = state === 'recording';
+  $('stopRecord').disabled = state !== 'recording';
+  $('downloadRecord').disabled = !recordingBlob || state === 'recording';
+  $('saveRecord').disabled = !recordingBlob || state === 'recording';
+  $('discardRecord').disabled = !recordingBlob || state === 'recording';
+}
+function revokeRecordingURL() {
+  if(recordingURL) URL.revokeObjectURL(recordingURL);
+  recordingURL = null;
+}
+function chooseMimeType() {
+  if(!window.MediaRecorder) return '';
+  const options=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  return options.find(type=>MediaRecorder.isTypeSupported(type)) || '';
+}
+async function startRecording() {
+  if(!navigator.mediaDevices?.getDisplayMedia || !window.MediaRecorder) {
+    $('recordStatus').textContent='This browser does not support screen recording. Try a supported desktop browser or an external recorder.';
+    return;
+  }
+  try {
+    recordedChunks=[];
+    recordingBlob=null;
+    revokeRecordingURL();
+    $('recordPreview').style.display='none';
+    displayStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
+    const tracks=[...displayStream.getVideoTracks(),...displayStream.getAudioTracks()];
+    if($('includeMic').checked) {
+      microphoneStream=await navigator.mediaDevices.getUserMedia({audio:true});
+      tracks.push(...microphoneStream.getAudioTracks());
     }
-
-    showMessage('Announcement deleted.');
-    loadAnnouncements();
+    mixedStream=new MediaStream(tracks);
+    const mimeType=chooseMimeType();
+    recorder=new MediaRecorder(mixedStream,mimeType?{mimeType}:undefined);
+    recorder.ondataavailable=event=>{if(event.data && event.data.size) recordedChunks.push(event.data);};
+    recorder.onerror=event=>{
+      $('recordStatus').textContent='Recording error: '+(event.error?.message || 'Unknown error');
+      cleanupStreams();
+    };
+    recorder.onstop=()=>{
+      const type=recorder?.mimeType || 'video/webm';
+      recordingBlob=new Blob(recordedChunks,{type});
+      if(!recordingBlob.size) {
+        $('recordStatus').textContent='No recording data was captured. Please try again.';
+        recordingBlob=null;
+        setRecorderState('ready');
+        cleanupStreams();
+        return;
+      }
+      recordingURL=URL.createObjectURL(recordingBlob);
+      $('recordPreview').src=recordingURL;
+      $('recordPreview').style.display='block';
+      $('recordStatus').textContent='Recording ready. Size: '+(recordingBlob.size/1024/1024).toFixed(1)+' MB. Preview it, then download or save it to the Hub.';
+      setRecorderState('ready');
+      cleanupStreams();
+    };
+    displayStream.getVideoTracks()[0].addEventListener('ended',()=>{
+      if(recorder && recorder.state==='recording') recorder.stop();
+    });
+    recorder.start(1000);
+    $('recordStatus').textContent='Recording is in progress. Select Stop Recording when finished.';
+    setRecorderState('recording');
+  } catch(error) {
+    $('recordStatus').textContent='Could not start recording: '+friendlyError(error);
+    await cleanupStreams();
+    setRecorderState('ready');
+  }
+}
+async function cleanupStreams() {
+  [displayStream,microphoneStream,mixedStream].forEach(stream=>{
+    stream?.getTracks().forEach(track=>{try{track.stop();}catch(_){}});
+  });
+  displayStream=null;microphoneStream=null;mixedStream=null;
+  if(audioContext) {try{await audioContext.close();}catch(_){} audioContext=null;}
+}
+async function stopAndCleanRecording() {
+  if(recorder && recorder.state==='recording') {
+    await new Promise(resolve=>{
+      recorder.addEventListener('stop',resolve,{once:true});
+      recorder.stop();
+    });
+  }
+  await cleanupStreams();
+}
+$('startRecord').addEventListener('click',startRecording);
+$('stopRecord').addEventListener('click',()=>{
+  if(recorder && recorder.state==='recording') {
+    recorder.stop();
+    $('recordStatus').textContent='Finishing recording...';
+    $('stopRecord').disabled=true;
+  }
+});
+$('discardRecord').addEventListener('click',()=>{
+  if(!confirm('Discard this recording preview?')) return;
+  recordingBlob=null;recordedChunks=[];revokeRecordingURL();
+  $('recordPreview').removeAttribute('src');$('recordPreview').style.display='none';
+  $('recordStatus').textContent='Recording discarded.';
+  setRecorderState('ready');
+});
+$('downloadRecord').addEventListener('click',()=>{
+  if(!recordingBlob) return;
+  const url=URL.createObjectURL(recordingBlob);
+  const a=document.createElement('a');
+  a.href=url;a.download='martin-ict-lesson-recording-'+Date.now()+'.webm';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+});
+$('saveRecord').addEventListener('click',async()=>{
+  if(!currentUser || !recordingBlob) return;
+  if(recordingBlob.size > 45*1024*1024) {
+    showMessage('This recording is larger than 45 MB. Download it, shorten/compress it, and try again. The storage bucket limit is 50 MB.','error');
+    return;
+  }
+  const lessonId=$('recordLesson').value;
+  if(!confirm('Save this recording to the private Hub storage?')) return;
+  $('saveRecord').disabled=true;
+  $('recordStatus').textContent='Uploading recording... Please keep this page open.';
+  const safeName='lesson-recording-'+Date.now()+'.webm';
+  const path=`recordings/${currentUser.id}/${safeName}`;
+  const {error:uploadError}=await supabase.storage.from('lesson-recordings').upload(path,recordingBlob,{
+    contentType:recordingBlob.type || 'video/webm',
+    upsert:false
+  });
+  if(uploadError) {
+    $('recordStatus').textContent='Upload failed: '+friendlyError(uploadError);
+    showMessage('Could not upload recording: '+friendlyError(uploadError),'error');
+    setRecorderState('ready');
+    return;
+  }
+  if(lessonId) {
+    const {error:rowError}=await supabase.from('materials').insert([{
+      lesson_id:lessonId,
+      original_name:safeName,
+      stored_name:path,
+      file_type:'video'
+    }]);
+    if(rowError) {
+      await supabase.storage.from('lesson-recordings').remove([path]);
+      $('recordStatus').textContent='The file was uploaded but could not be attached to the lesson. The incomplete upload was removed.';
+      showMessage('Could not add recording to lesson materials: '+friendlyError(rowError),'error');
+      setRecorderState('ready');
+      return;
+    }
+    $('recordStatus').textContent='Recording saved and attached to the selected lesson.';
+    showMessage('Recording saved and added to the lesson materials.');
+    await loadMaterialCount();
+  } else {
+    $('recordStatus').textContent='Recording saved in private storage. It is not attached to a student lesson yet.';
+    showMessage('Recording saved. Select a lesson next time if students should see it.');
+  }
+  recordingBlob=null;recordedChunks=[];revokeRecordingURL();
+  $('recordPreview').removeAttribute('src');$('recordPreview').style.display='none';
+  setRecorderState('ready');
+});
+window.addEventListener('beforeunload',()=>{
+  displayStream?.getTracks().forEach(track=>track.stop());
+  microphoneStream?.getTracks().forEach(track=>track.stop());
+  if(recordingURL) URL.revokeObjectURL(recordingURL);
 });
 
-const allowed = await checkAdmin();
-
-if (allowed) {
-    await Promise.all([
-        loadLessons(),
-        loadAnnouncements()
-    ]);
+const allowed=await checkAdmin();
+if(allowed) {
+  await Promise.all([loadLessons(),loadAnnouncements(),loadMaterialCount()]);
 }
 </script>
-
 </body>
 </html>
