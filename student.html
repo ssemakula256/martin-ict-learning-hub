@@ -119,6 +119,12 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 
 <section class="section" id="notifications">
   <div class="section-header"><div><h2>My Notifications</h2><p class="section-description">Messages and updates concerning your learning account.</p></div><button class="action-button" id="markAllRead">Mark all as read</button></div>
+  <div style="background:#edf5ff;border-radius:8px;padding:16px;margin-bottom:16px">
+    <strong>Device push notifications</strong>
+    <p class="section-description" id="pushStatus" aria-live="polite">Check whether this device can receive notifications.</p>
+    <button class="action-button" id="enablePushButton" type="button" hidden>Allow notifications</button>
+    <button class="action-button secondary" id="disablePushButton" type="button" style="margin-left:6px">Disable on This Device</button>
+  </div>
   <div id="notificationList"><p class="empty">Loading notifications...</p></div>
 </section>
 
@@ -156,6 +162,8 @@ let selectedMaterialURL = null;
 let selectedPreviewObjectURL = null;
 let notificationChannel = null;
 let deferredInstallPrompt = null;
+let pushRegistration = null;
+let pushPublicKey = null;
 
 function addItem(container,title,description,action){
   const article=document.createElement('article');article.className='item';
@@ -354,11 +362,152 @@ function listenForNotifications(){
   notificationChannel=supabase.channel('student-notifications-'+currentUser.id)
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+currentUser.id},async payload=>{
       await loadNotifications();
-      if('Notification'in window&&Notification.permission==='granted'){
-        new Notification(payload.new.title||'MARTIN ICT LEARNING HUB',{body:payload.new.message||'You have a new update.'});
+      if('Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker){
+        const registration=await navigator.serviceWorker.ready;
+        const isPrivate=payload.new.notification_type==='private_message';
+        await registration.showNotification(isPrivate?'New private message':(payload.new.title||'MARTIN ICT LEARNING HUB'),{
+          body:isPrivate?'You received a new private message. Sign in to view it.':(payload.new.message||'You have a new update.'),
+          icon:'./icons/icon-192.png',badge:'./icons/icon-192.png',tag:'hub-live-'+payload.new.id,
+          data:{url:isPrivate?'./student.html#messages':'./student.html#notifications'}
+        });
       }
-    }).subscribe();
+    }).subscribe(status=>{
+      if(status==='SUBSCRIBED')console.info('Live student notifications connected.');
+      else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Live notification connection:',status);
+    });
 }
+
+function decodeVapidKey(base64String){
+  const padding='='.repeat((4-base64String.length%4)%4);
+  const base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');
+  const raw=atob(base64);return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
+
+async function getPushPublicKey(){
+  const endpoint='https://lkvamajybpihclxkvooe.supabase.co/functions/v1/send-web-push-v2/public-key';
+  const response=await fetch(endpoint,{method:'GET',cache:'no-store'});
+  if(!response.ok)throw new Error('Could not retrieve the public notification key.');
+  const result=await response.json();
+  if(!result.publicKey)throw new Error('The public notification key is missing.');
+  return result.publicKey;
+}
+
+async function registerCurrentDevice(){
+  if(!currentUser) return false;
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+    $('pushStatus').textContent='This browser does not support web push notifications.';
+    return false;
+  }
+  if(Notification.permission!=='granted'){
+    $('enablePushButton').hidden=false;
+    $('pushStatus').textContent=Notification.permission==='denied'
+      ? 'Notifications are blocked in browser settings. Change this site permission to allow them.'
+      : 'This device is ready. Allow notifications once to complete setup; after that registration is automatic.';
+    return false;
+  }
+  pushRegistration=await navigator.serviceWorker.register('./sw.js');
+  await navigator.serviceWorker.ready;
+  pushPublicKey=pushPublicKey||await getPushPublicKey();
+  let subscription=await pushRegistration.pushManager.getSubscription();
+  if(!subscription){
+    subscription=await pushRegistration.pushManager.subscribe({
+      userVisibleOnly:true,applicationServerKey:decodeVapidKey(pushPublicKey)
+    });
+  }
+  const json=subscription.toJSON();
+  if(!json.endpoint||!json.keys?.p256dh||!json.keys?.auth)throw new Error('Incomplete browser push subscription.');
+  const {data:existing,error:lookupError}=await supabase.from('push_subscriptions')
+    .select('id').eq('user_id',currentUser.id).eq('endpoint',json.endpoint).maybeSingle();
+  if(lookupError)throw lookupError;
+  if(!existing){
+    const {error}=await supabase.from('push_subscriptions').insert({
+      user_id:currentUser.id,endpoint:json.endpoint,p256dh:json.keys.p256dh,auth_key:json.keys.auth
+    });
+    if(error)throw error;
+  }
+  $('enablePushButton').hidden=true;
+  $('disablePushButton').disabled=false;
+  $('pushStatus').textContent='Push notifications are active on this device. This device will register automatically whenever you sign in.';
+  return true;
+}
+async function saveCurrentDevicePushSubscription(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))
+    throw new Error('This browser does not support web push notifications.');
+  if(Notification.permission!=='granted') return false;
+  pushRegistration=await navigator.serviceWorker.register('./sw.js');
+  await navigator.serviceWorker.ready;
+  pushPublicKey=pushPublicKey||await getPushPublicKey();
+  let subscription=await pushRegistration.pushManager.getSubscription();
+  if(!subscription) subscription=await pushRegistration.pushManager.subscribe({
+    userVisibleOnly:true, applicationServerKey:decodeVapidKey(pushPublicKey)
+  });
+  const json=subscription.toJSON();
+  if(!json.endpoint||!json.keys?.p256dh||!json.keys?.auth) throw new Error('Incomplete browser push subscription.');
+  const row={user_id:currentUser.id,endpoint:json.endpoint,p256dh:json.keys.p256dh,auth_key:json.keys.auth};
+  const {data:existing,error:lookupError}=await supabase.from('push_subscriptions')
+    .select('id').eq('user_id',currentUser.id).eq('endpoint',json.endpoint).maybeSingle();
+  if(lookupError)throw lookupError;
+  if(!existing){
+    const {error:insertError}=await supabase.from('push_subscriptions').insert(row);
+    if(insertError)throw insertError;
+  }
+  return true;
+}
+
+async function updatePushStatus(){
+  const status=$('pushStatus');
+  const enable=$('enablePushButton');
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+    status.textContent='This browser does not support web push notifications.';
+    enable.hidden=true; $('disablePushButton').disabled=true; return;
+  }
+  try{
+    pushRegistration=await navigator.serviceWorker.register('./sw.js');
+    if(Notification.permission==='granted'){
+      const saved=await saveCurrentDevicePushSubscription();
+      status.textContent=saved?'Notifications are already allowed. This device has been registered automatically.':'Notifications are allowed.';
+      enable.hidden=true;
+      $('disablePushButton').disabled=!saved;
+    }else if(Notification.permission==='denied'){
+      status.textContent='Notifications are blocked in this browser. Change this site permission in Chrome settings to receive push alerts.';
+      enable.hidden=true; $('disablePushButton').disabled=true;
+    }else{
+      status.textContent='Notifications have not been allowed in this browser yet. Your browser must ask your permission first.';
+      enable.hidden=false; $('disablePushButton').disabled=true;
+    }
+  }catch(error){
+    status.textContent='Automatic notification setup failed: '+(error.message||'Please try again later.');
+    console.error('Automatic push setup:',error);
+  }
+}
+
+async function enablePushNotifications(){
+  const button=$('enablePushButton');button.disabled=true;button.textContent='Allowing...';
+  try{
+    const permission=await Notification.requestPermission();
+    if(permission!=='granted')throw new Error('Permission was not granted. Check this website in browser settings.');
+    await registerCurrentDevice();
+  }catch(error){
+    $('pushStatus').textContent=error.message||'Could not enable notifications.';
+  }finally{button.disabled=false;button.textContent='Allow notifications';}
+}
+async function disablePushNotifications(){
+  try{
+    pushRegistration=pushRegistration||await navigator.serviceWorker.ready;
+    const subscription=await pushRegistration.pushManager.getSubscription();
+    if(subscription){
+      const {error}=await supabase.from('push_subscriptions').delete()
+        .eq('user_id',currentUser.id).eq('endpoint',subscription.endpoint);
+      if(error)throw error;
+      await subscription.unsubscribe();
+    }
+    $('pushStatus').textContent='Push notifications disabled on this device.';
+    $('disablePushButton').disabled=true;
+    $('enablePushButton').hidden=Notification.permission!=='default';
+  }catch(error){$('pushStatus').textContent='Could not disable notifications: '+(error.message||'');}
+}
+$('enablePushButton').addEventListener('click',enablePushNotifications);
+$('disablePushButton').addEventListener('click',disablePushNotifications);
 $('installButton').addEventListener('click',async()=>{
   if(!deferredInstallPrompt){$('installMessage').textContent='If installation is unavailable, open your browser menu and choose Install app or Add to Home Screen.';return;}
   deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;
@@ -366,14 +515,14 @@ $('installButton').addEventListener('click',async()=>{
 window.addEventListener('beforeinstallprompt',event=>{
   event.preventDefault();deferredInstallPrompt=event;$('installMessage').textContent='Your device supports installation.';
 });
-$('logoutButton').addEventListener('click',async()=>{await supabase.auth.signOut();location.href='./index.html';});
+$('logoutButton').addEventListener('click',async()=>{if(notificationChannel)await supabase.removeChannel(notificationChannel);await supabase.auth.signOut();location.href='./index.html';});
 $('currentDate').textContent=new Date().toDateString();
 
 if(await checkStudent()){
   await Promise.all([loadLessons(),loadAnnouncements(),loadMaterials(),loadNotifications()]);
   listenForNotifications();
+  await updatePushStatus();
 }
 </script>
 </body>
 </html>
-
