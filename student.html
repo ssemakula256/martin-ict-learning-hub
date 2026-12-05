@@ -49,7 +49,14 @@ button,input{font:inherit}button{cursor:pointer}
 .preview-area iframe{width:100%;height:100%;min-height:500px;border:0;background:#fff}
 .preview-area img,.preview-area video{max-width:100%;max-height:100%}
 .preview-area audio{width:90%;margin:25px auto}
-.pdf-page{display:block;margin:0 auto 12px;max-width:100%;height:auto;background:#fff;box-shadow:0 1px 5px #0003}
+
+.pdf-toolbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:#082b59;padding:10px;margin:-12px -12px 14px}
+.pdf-toolbar button{border:0;border-radius:6px;background:#fff;color:#082b59;padding:9px 13px;font-weight:bold}
+.pdf-toolbar span{color:#fff;font-size:13px;min-width:55px;text-align:center}
+.pdf-pages{width:100%;}
+.pdf-page{display:block;margin:0 auto 16px;max-width:none;height:auto;background:#fff;box-shadow:0 1px 6px #0003}
+.office-note{background:#fff;padding:14px;border-radius:8px;color:#334155;line-height:1.6;text-align:left;margin-bottom:10px}
+
 .preview-footer{padding:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .preview-footer span{font-size:12px;color:var(--muted)}.preview-footer button{border:0;background:var(--navy);color:#fff;padding:11px 16px;border-radius:6px}
 footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
@@ -153,7 +160,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 </div>
 
 <script type="module">
-import { supabase } from './supabase.js?v=20261205-push-upsert-1';
+import { supabase } from './supabase.js?v=20261205-final-build-1';
 
 const $ = id => document.getElementById(id);
 let currentUser = null;
@@ -247,27 +254,41 @@ function clearPreviewObjectURL(){
   if(selectedPreviewObjectURL){URL.revokeObjectURL(selectedPreviewObjectURL);selectedPreviewObjectURL=null;}
 }
 
-/* PDF.js renders PDF pages onto the page, avoiding Chrome's download prompt. */
+/* High-resolution PDF viewer with zoom controls and device-pixel-ratio rendering. */
 async function renderPDF(blob,area){
-  area.innerHTML='<p class="empty">Loading PDF pages...</p>';
+  area.innerHTML='<p class="empty">Preparing clear PDF viewer...</p>';
   const pdfjs=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');
   pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
-  const bytes=new Uint8Array(await blob.arrayBuffer());
-  const pdf=await pdfjs.getDocument({data:bytes}).promise;
+  const pdf=await pdfjs.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
   area.innerHTML='';
-  for(let pageNumber=1;pageNumber<=pdf.numPages;pageNumber++){
-    const page=await pdf.getPage(pageNumber);
-    const baseViewport=page.getViewport({scale:1});
-    const availableWidth=Math.max(280,area.clientWidth-24);
-    const scale=Math.min(1.8,availableWidth/baseViewport.width);
-    const viewport=page.getViewport({scale});
-    const canvas=document.createElement('canvas');canvas.className='pdf-page';
-    const context=canvas.getContext('2d');
-    canvas.width=Math.floor(viewport.width);canvas.height=Math.floor(viewport.height);
-    canvas.style.width=canvas.width+'px';canvas.style.height=canvas.height+'px';
-    area.appendChild(canvas);
-    await page.render({canvasContext:context,viewport}).promise;
+  let zoom=1,fitWidth=true;
+  const toolbar=document.createElement('div');toolbar.className='pdf-toolbar';
+  const pages=document.createElement('div');pages.className='pdf-pages';
+  const label=document.createElement('span'),pageInfo=document.createElement('span');
+  pageInfo.textContent=pdf.numPages+' pages';
+  const button=(txt,fn)=>{const el=document.createElement('button');el.textContent=txt;el.addEventListener('click',fn);return el;};
+  toolbar.append(button('−',()=>{zoom=Math.max(.5,zoom-.15);fitWidth=false;drawPages();}),label,
+    button('+',()=>{zoom=Math.min(3,zoom+.15);fitWidth=false;drawPages();}),
+    button('Fit width',()=>{fitWidth=true;zoom=1;drawPages();}),pageInfo);
+  area.append(toolbar,pages);
+  async function drawPages(){
+    label.textContent=fitWidth?'Fit':Math.round(zoom*100)+'%';
+    pages.innerHTML='<p class="empty">Rendering pages...</p>';
+    const width=Math.max(260,area.clientWidth-28),fragment=document.createDocumentFragment();
+    for(let n=1;n<=pdf.numPages;n++){
+      const page=await pdf.getPage(n),base=page.getViewport({scale:1});
+      const scale=fitWidth?Math.min(2.5,width/base.width):zoom;
+      const viewport=page.getViewport({scale}),dpr=Math.min(window.devicePixelRatio||1,2.5);
+      const canvas=document.createElement('canvas');canvas.className='pdf-page';
+      canvas.width=Math.ceil(viewport.width*dpr);canvas.height=Math.ceil(viewport.height*dpr);
+      canvas.style.width=Math.ceil(viewport.width)+'px';canvas.style.height=Math.ceil(viewport.height)+'px';
+      const ctx=canvas.getContext('2d',{alpha:false});
+      await page.render({canvasContext:ctx,viewport,transform:dpr===1?null:[dpr,0,0,dpr,0,0]}).promise;
+      fragment.appendChild(canvas);
+    }
+    pages.replaceChildren(fragment);
   }
+  await drawPages();
 }
 
 async function previewMaterial(material){
@@ -280,8 +301,8 @@ async function previewMaterial(material){
   const category=getFileCategory(material);
   try{
     if(category==='word'||category==='powerpoint'||category==='excel'){
-      const note=document.createElement('p');note.className='empty';
-      note.textContent='Opening this Office document using the online viewer. The file must be reachable through its temporary signed link.';
+      const note=document.createElement('p');note.className='office-note';
+      note.textContent='Office document preview. Use the viewer controls to zoom. If it does not load, open the downloaded original with a compatible Office app.';
       area.appendChild(note);
       const frame=document.createElement('iframe');
       frame.src='https://view.officeapps.live.com/op/embed.aspx?src='+encodeURIComponent(selectedMaterialURL);
@@ -484,4 +505,3 @@ if(await checkStudent()){
 </script>
 </body>
 </html>
-
