@@ -48,6 +48,14 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .app-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .app-links a{background:#eaf0f8;color:var(--navy);padding:10px 13px;border-radius:5px;text-decoration:none}
 .app-links a:hover{background:var(--navy);color:#fff}
+.profile-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;background:#eaf0f8;border:3px solid #dce3ec}
+.profile-fields{flex:1;min-width:220px}
+.section-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.section-nav button{border:0;border-radius:6px;padding:10px 13px;background:#eaf0f8;color:var(--navy);cursor:pointer}
+.section-nav button.active{background:var(--navy);color:#fff}
+.panel{display:none}.panel.active{display:block}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:14px}th{background:#f3f6fa;color:var(--navy)}
 footer{text-align:center;background:var(--navy);color:#fff;padding:20px;margin-top:32px}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
 @media(max-width:480px){header h1{font-size:19px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:22px}nav a,nav button{flex:1 1 42%;text-align:center}}
@@ -77,6 +85,29 @@ footer{text-align:center;background:var(--navy);color:#fff;padding:20px;margin-t
 
   <div id="notice" class="message" role="status" aria-live="polite"></div>
 
+  <section class="section">
+    <h2>My Administrator Profile</h2>
+    <div class="profile-row">
+      <img id="profileAvatar" class="avatar" alt="Profile picture" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23eaf0f8'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' font-size='35' fill='%23102b50'%3E M %3C/text%3E%3C/svg%3E">
+      <div class="profile-fields">
+        <label for="profileName">Display name</label>
+        <input id="profileName" maxlength="100" placeholder="Your display name">
+        <label for="profilePhoto">Change profile picture (JPG, PNG or WebP; max 5 MB)</label>
+        <input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp">
+        <button id="saveProfile" class="primary" type="button">Save Profile</button>
+        <p id="profileStatus" class="small" aria-live="polite">Your email address is managed by your sign-in account.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-nav" aria-label="Dashboard sections">
+    <button class="active" data-panel="mainPanel" type="button">Overview</button>
+    <button data-panel="peoplePanel" type="button">Users & Accounts</button>
+    <button data-panel="privacyPanel" type="button">Private Chats</button>
+    <button data-panel="toolsPanel" type="button">Learning Tools</button>
+  </div>
+
+  <div id="mainPanel" class="panel active">
   <section class="stats" aria-label="Dashboard totals">
     <div class="stat"><span>Total lessons</span><strong id="lessonCount">—</strong></div>
     <div class="stat"><span>Announcements</span><strong id="announcementCount">—</strong></div>
@@ -160,6 +191,57 @@ footer{text-align:center;background:var(--navy);color:#fff;padding:20px;margin-t
       <div id="announcementsList">Loading announcements...</div>
     </section>
   </div>
+  </div>
+
+  <section id="peoplePanel" class="panel section">
+    <h2>Users & Account Management</h2>
+    <p class="small">Search registered accounts, review their roles and send password-reset emails. Passwords are private and cannot be viewed by administrators.</p>
+    <label for="peopleSearch">Search by name or email</label>
+    <input id="peopleSearch" type="search" placeholder="Type a name or email address">
+    <div id="peopleStatus" class="small">Loading accounts...</div>
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Account action</th></tr></thead><tbody id="peopleRows"></tbody></table></div>
+    <p id="roleHelp" class="small">Only Super Administrators can change student and administrator roles. Super Administrator roles are protected.</p>
+  </section>
+
+  <section id="privacyPanel" class="panel section">
+    <h2>Private Chat Management</h2>
+    <p>Private conversations are protected. This dashboard will not expose private message contents to administrators by default.</p>
+    <p class="small">A secure moderation workflow (user reports, abuse review and authorised action logs) will be connected as a separate step. This avoids silently opening members' private conversations.</p>
+    <a class="primary" style="display:inline-block;text-decoration:none;margin-top:12px" href="chat.html">Open Community Chat</a>
+  </section>
+
+  <section id="toolsPanel" class="panel">
+    <div class="section">
+      <h2>Learning Tools</h2>
+      <p>Manage lessons, announcements, recordings and materials using the sections below.</p>
+      <div class="app-links"><a href="upload.html">Upload Materials</a><a href="student.html">View Student Dashboard</a><a href="chat.html">Community Chat</a></div>
+    </div>
+  </section>
+
+  <section class="section" id="liveClassroomSection">
+    <h2>Live Camera Classroom (Jitsi)</h2>
+    <p>Start a live class with camera, microphone, screen sharing and student participation using Jitsi Meet.</p>
+    <label for="jitsiRoomName">Class room name</label>
+    <input id="jitsiRoomName" maxlength="80" placeholder="e.g. martin-ict-mathematics-lesson">
+    <div class="record-controls">
+      <button id="createJitsiRoom" class="secondary" type="button">Create Room Link</button>
+      <button id="joinJitsiRoom" class="primary" type="button">Start / Join Live Class</button>
+      <button id="copyJitsiLink" class="secondary" type="button" disabled>Copy Student Link</button>
+    </div>
+    <p id="jitsiStatus" class="small" aria-live="polite">Create a room link, then share it with your students.</p>
+    <div class="message info" style="display:block">Jitsi opens in a separate tab. Students can join using the same room link. Recording a Jitsi meeting is not automatically enabled on the free public service; use the camera recorder below or a supported recording service with permission.</div>
+    <hr style="margin:18px 0;border:0;border-top:1px solid var(--line)">
+    <h3>Camera Video Recorder</h3>
+    <p class="small">Record a camera-and-microphone video from this device. Allow camera and microphone access when your browser asks.</p>
+    <video id="cameraLivePreview" autoplay muted playsinline style="width:100%;max-height:300px;background:#111;border-radius:7px;margin:12px 0"></video>
+    <div class="record-controls">
+      <button id="cameraStart" class="record-btn" type="button">Start Camera Recording</button>
+      <button id="cameraStop" class="record-btn stop" type="button" disabled>Stop Camera Recording</button>
+    </div>
+    <p id="cameraStatus" class="small" aria-live="polite">Camera is off.</p>
+    <p class="small">After stopping, use the existing Download Recording or Save to Hub buttons in the recording section above. Select a lesson there first if the recording should appear in student materials. The existing 45 MB upload safety limit applies.</p>
+  </section>
+
 </main>
 
 <footer>
@@ -168,7 +250,7 @@ footer{text-align:center;background:var(--navy);color:#fff;padding:20px;margin-t
 </footer>
 
 <script type="module">
-import { supabase } from './supabase.js?v=20261204-admin-fix-2';
+import { supabase } from './supabase.js?v=20261205-final-build-1';
 
 const $ = id => document.getElementById(id);
 let currentUser = null;
@@ -196,6 +278,152 @@ function escapeHTML(value) {
 function friendlyError(error) {
   return error?.message || 'An unexpected error occurred.';
 }
+let adminPushRegistration=null;
+let adminPushPublicKey=null;
+function decodeAdminVapidKey(value){
+  const pad='='.repeat((4-value.length%4)%4);
+  const raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));
+  return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
+async function setupAdminPush(){
+  const status=$('adminPushStatus'),button=$('adminAllowPush');
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+    status.textContent='This browser does not support push notifications.';return;
+  }
+  if(Notification.permission!=='granted'){
+    status.textContent=Notification.permission==='denied'
+      ? 'Notifications are blocked in browser settings. Allow them for this website to receive alerts.'
+      : 'Ready for automatic setup. Allow notifications once; future visits register automatically.';
+    button.hidden=false;return;
+  }
+  adminPushRegistration=await navigator.serviceWorker.register('./sw.js');
+  await navigator.serviceWorker.ready;
+  const response=await fetch('https://lkvamajybpihclxkvooe.supabase.co/functions/v1/send-web-push-v2/public-key',{cache:'no-store'});
+  if(!response.ok)throw new Error('Could not load the public push key.');
+  adminPushPublicKey=(await response.json()).publicKey;
+  if(!adminPushPublicKey)throw new Error('Public push key is missing.');
+  let sub=await adminPushRegistration.pushManager.getSubscription();
+  if(!sub)sub=await adminPushRegistration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeAdminVapidKey(adminPushPublicKey)});
+  const json=sub.toJSON();
+  if(!json.endpoint||!json.keys?.p256dh||!json.keys?.auth)throw new Error('Incomplete browser push subscription.');
+  const {error:saveError}=await supabase.rpc('register_push_subscription',{
+    p_endpoint:json.endpoint, p_p256dh:json.keys.p256dh, p_auth_key:json.keys.auth
+  });
+  if(saveError)throw saveError;
+  button.hidden=true;
+  status.textContent='Administrator push notifications are active on this device and register automatically when you sign in.';
+}
+$('adminAllowPush').addEventListener('click',async()=>{
+  const button=$('adminAllowPush');button.disabled=true;
+  try{
+    const permission=await Notification.requestPermission();
+    if(permission!=='granted')throw new Error('Browser permission was not granted.');
+    await setupAdminPush();
+  }catch(error){$('adminPushStatus').textContent=error.message||'Could not enable notifications.';}
+  finally{button.disabled=false;}
+});
+
+
+
+let currentRole = 'admin';
+let peopleCache = [];
+
+// Small section switcher keeps the dashboard short and easy to navigate.
+document.querySelectorAll('[data-panel]').forEach(button => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('[data-panel]').forEach(x => x.classList.toggle('active', x === button));
+    document.querySelectorAll('.panel').forEach(x => x.classList.toggle('active', x.id === button.dataset.panel));
+    if (button.dataset.panel === 'peoplePanel') loadPeople();
+  });
+});
+
+async function loadMyProfile() {
+  const {data,error} = await supabase.from('profiles').select('full_name,display_name,avatar_url').eq('id',currentUser.id).maybeSingle();
+  if(error) { $('profileStatus').textContent = 'Could not load profile: ' + friendlyError(error); return; }
+  $('profileName').value = data?.display_name || data?.full_name || '';
+  if(data?.avatar_url) {
+    const {data: signed,error: signError} = await supabase.storage.from('profile-photos').createSignedUrl(data.avatar_url,3600);
+    if(!signError && signed?.signedUrl) $('profileAvatar').src = signed.signedUrl;
+  }
+}
+
+$('saveProfile').addEventListener('click', async () => {
+  if(!currentUser) return;
+  const button=$('saveProfile'); button.disabled=true;
+  try {
+    const name=$('profileName').value.trim();
+    if(!name) throw new Error('Please enter your display name.');
+    const file=$('profilePhoto').files?.[0];
+    let avatarPath=null;
+    if(file) {
+      if(!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Choose a JPG, PNG or WebP image.');
+      if(file.size>5*1024*1024) throw new Error('The profile picture must be 5 MB or smaller.');
+      const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+      avatarPath=`${currentUser.id}/profile-${Date.now()}.${ext}`;
+      const {error:uploadError}=await supabase.storage.from('profile-photos').upload(avatarPath,file,{contentType:file.type,upsert:false});
+      if(uploadError) throw uploadError;
+    }
+    const updates={display_name:name,full_name:name};
+    if(avatarPath) updates.avatar_url=avatarPath;
+    const {error:updateError}=await supabase.from('profiles').update(updates).eq('id',currentUser.id);
+    if(updateError) {
+      if(avatarPath) await supabase.storage.from('profile-photos').remove([avatarPath]);
+      throw updateError;
+    }
+    $('profileStatus').textContent='Profile saved successfully.';
+    if(avatarPath) {
+      const {data:signed}=await supabase.storage.from('profile-photos').createSignedUrl(avatarPath,3600);
+      if(signed?.signedUrl) $('profileAvatar').src=signed.signedUrl;
+    }
+    $('profilePhoto').value='';
+  } catch(error) { $('profileStatus').textContent='Could not save profile: '+friendlyError(error); }
+  finally { button.disabled=false; }
+});
+
+async function loadPeople() {
+  $('peopleStatus').textContent='Loading accounts...';
+  const {data,error}=await supabase.from('profiles').select('id,full_name,display_name,email,role').order('created_at',{ascending:false}).limit(300);
+  if(error) { $('peopleStatus').textContent='Accounts could not be loaded: '+friendlyError(error); return; }
+  peopleCache=data||[];
+  renderPeople();
+}
+function renderPeople() {
+  const q=$('peopleSearch').value.trim().toLowerCase();
+  const rows=peopleCache.filter(p=>`${p.full_name||''} ${p.display_name||''} ${p.email||''} ${p.role||''}`.toLowerCase().includes(q));
+  $('peopleRows').innerHTML=rows.map(p=>{
+    const role=String(p.role||'student').toLowerCase();
+    const canChange=currentRole==='super_admin' && role!=='super_admin';
+    const roleCell=canChange
+      ? `<select data-role-select="${escapeHTML(p.id)}"><option value="student" ${role==='student'?'selected':''}>Student</option><option value="admin" ${role==='admin'?'selected':''}>Administrator</option></select><button class="secondary" data-save-role="${escapeHTML(p.id)}" type="button">Save role</button>`
+      : `<span class="status-pill">${escapeHTML(role.replace('_',' '))}</span>`;
+    return `<tr><td>${escapeHTML(p.display_name||p.full_name||'Member')}</td><td>${escapeHTML(p.email||'')}</td><td>${roleCell}</td><td><button class="secondary" data-reset-email="${escapeHTML(p.email||'')}" type="button" ${p.email?'':'disabled'}>Send password reset</button></td></tr>`;
+  }).join('');
+  $('peopleStatus').textContent=`Showing ${rows.length} of ${peopleCache.length} accounts.`;
+}
+$('peopleSearch').addEventListener('input',renderPeople);
+$('peopleRows').addEventListener('click',async event=>{
+  const reset=event.target.closest('[data-reset-email]');
+  if(reset) {
+    const email=reset.dataset.resetEmail;
+    if(!email || !confirm(`Send a password-reset email to ${email}?`)) return;
+    const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname.replace(/[^/]*$/,'')+'index.html'});
+    if(error) showMessage('Password reset email could not be sent: '+friendlyError(error),'error');
+    else showMessage('Password-reset email requested for '+email+'.');
+    return;
+  }
+  const save=event.target.closest('[data-save-role]');
+  if(save) {
+    if(currentRole!=='super_admin') return showMessage('Only a Super Administrator can change account roles.','error');
+    const id=save.dataset.saveRole;
+    const select=$(`role-select-${id}`) || document.querySelector(`[data-role-select="${CSS.escape(id)}"]`);
+    const role=select?.value;
+    if(!['student','admin'].includes(role)) return;
+    if(!confirm(`Change this account's role to ${role}?`)) return;
+    const {error}=await supabase.from('profiles').update({role}).eq('id',id);
+    if(error) showMessage('Role update failed: '+friendlyError(error),'error');
+    else { showMessage('Account role updated.'); await loadPeople(); }
+  }
+});
 
 async function checkAdmin() {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -236,62 +464,12 @@ async function checkAdmin() {
   }
 
   currentUser = user;
+  currentRole = roleAllowsAdmin ? role : 'admin';
   const displayRole = roleAllowsAdmin ? role : 'admin (verified by database)';
   $('adminEmail').textContent = 'Signed in as: ' + (user.email || 'Administrator') +
     ' | Role: ' + displayRole.replace('_', ' ').toUpperCase();
   return true;
 }
-
-let adminPushRegistration=null;
-let adminPushPublicKey=null;
-function decodeAdminVapidKey(value){
-  const pad='='.repeat((4-value.length%4)%4);
-  const raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));
-  return Uint8Array.from(raw,c=>c.charCodeAt(0));
-}
-async function setupAdminPush(){
-  const status=$('adminPushStatus'),button=$('adminAllowPush');
-  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
-    status.textContent='This browser does not support push notifications.';return;
-  }
-  if(Notification.permission!=='granted'){
-    status.textContent=Notification.permission==='denied'
-      ? 'Notifications are blocked in browser settings. Allow them for this website to receive alerts.'
-      : 'Ready for automatic setup. Allow notifications once; future visits register automatically.';
-    button.hidden=false;return;
-  }
-  adminPushRegistration=await navigator.serviceWorker.register('./sw.js');
-  await navigator.serviceWorker.ready;
-  const response=await fetch('https://lkvamajybpihclxkvooe.supabase.co/functions/v1/send-web-push-v2/public-key',{cache:'no-store'});
-  if(!response.ok)throw new Error('Could not load the public push key.');
-  adminPushPublicKey=(await response.json()).publicKey;
-  if(!adminPushPublicKey)throw new Error('Public push key is missing.');
-  let sub=await adminPushRegistration.pushManager.getSubscription();
-  if(!sub)sub=await adminPushRegistration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeAdminVapidKey(adminPushPublicKey)});
-  const json=sub.toJSON();
-  if(!json.endpoint||!json.keys?.p256dh||!json.keys?.auth)
-    throw new Error('The browser returned an incomplete push subscription.');
-  // Endpoint is globally unique. Upsert prevents duplicate-key failures
-  // when this device already has a saved subscription.
-  const {error:saveError}=await supabase.from('push_subscriptions').upsert({
-    user_id:currentUser.id,
-    endpoint:json.endpoint,
-    p256dh:json.keys.p256dh,
-    auth_key:json.keys.auth
-  },{onConflict:'endpoint'});
-  if(saveError)throw saveError;
-  button.hidden=true;
-  status.textContent='Administrator push notifications are active on this device and register automatically when you sign in.';
-}
-$('adminAllowPush').addEventListener('click',async()=>{
-  const button=$('adminAllowPush');button.disabled=true;
-  try{
-    const permission=await Notification.requestPermission();
-    if(permission!=='granted')throw new Error('Browser permission was not granted.');
-    await setupAdminPush();
-  }catch(error){$('adminPushStatus').textContent=error.message||'Could not enable notifications.';}
-  finally{button.disabled=false;}
-});
 
 $('logoutBtn').addEventListener('click', async () => {
   await stopAndCleanRecording();
@@ -555,14 +733,92 @@ $('saveRecord').addEventListener('click',async()=>{
 window.addEventListener('beforeunload',()=>{
   displayStream?.getTracks().forEach(track=>track.stop());
   microphoneStream?.getTracks().forEach(track=>track.stop());
+  cameraStream?.getTracks().forEach(track=>track.stop());
   if(recordingURL) URL.revokeObjectURL(recordingURL);
+});
+
+
+// Jitsi live classroom: create a shareable room URL and open the meeting.
+let currentJitsiUrl = '';
+function makeRoomName() {
+  const suffix = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,12);
+  return 'martin-ict-' + suffix;
+}
+function getJitsiUrl() {
+  const room = $('jitsiRoomName').value.trim().replace(/[^a-zA-Z0-9_-]/g,'-');
+  if (!room) { $('jitsiStatus').textContent='Enter a room name or select Create Room Link.'; return ''; }
+  $('jitsiRoomName').value = room;
+  currentJitsiUrl = 'https://meet.jit.si/' + encodeURIComponent(room);
+  $('copyJitsiLink').disabled = false;
+  $('jitsiStatus').textContent = 'Student link: ' + currentJitsiUrl;
+  return currentJitsiUrl;
+}
+$('createJitsiRoom').addEventListener('click',()=>{
+  $('jitsiRoomName').value = makeRoomName();
+  getJitsiUrl();
+});
+$('joinJitsiRoom').addEventListener('click',()=>{
+  const url=getJitsiUrl();
+  if(url) window.open(url,'_blank','noopener,noreferrer');
+});
+$('copyJitsiLink').addEventListener('click',async()=>{
+  const url=currentJitsiUrl || getJitsiUrl();
+  if(!url) return;
+  try { await navigator.clipboard.writeText(url); $('jitsiStatus').textContent='Student link copied: '+url; }
+  catch(_) { $('jitsiStatus').textContent='Copy unavailable in this browser. Share this link manually: '+url; }
+});
+
+// Camera recorder reuses the dashboard's existing preview/download/save workflow.
+let cameraStream = null;
+let cameraRecorder = null;
+let cameraChunks = [];
+$('cameraStart').addEventListener('click',async()=>{
+  if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    $('cameraStatus').textContent='Camera recording is not supported in this browser. Try an updated Chrome browser or use the device camera app.';
+    return;
+  }
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+    $('cameraLivePreview').srcObject = cameraStream;
+    cameraChunks=[];
+    const supported=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+    cameraRecorder = new MediaRecorder(cameraStream,supported?{mimeType:supported}:undefined);
+    cameraRecorder.ondataavailable=e=>{if(e.data?.size) cameraChunks.push(e.data);};
+    cameraRecorder.onstop=()=>{
+      recordingBlob = new Blob(cameraChunks,{type:cameraRecorder.mimeType || 'video/webm'});
+      revokeRecordingURL();
+      recordingURL=URL.createObjectURL(recordingBlob);
+      $('recordPreview').src=recordingURL;
+      $('recordPreview').style.display='block';
+      $('recordStatus').textContent='Camera recording ready. Size: '+(recordingBlob.size/1024/1024).toFixed(1)+' MB. Download it or save it to the Hub.';
+      setRecorderState('ready');
+      cameraStream?.getTracks().forEach(t=>t.stop());
+      cameraStream=null;
+      $('cameraLivePreview').srcObject=null;
+      $('cameraStatus').textContent='Camera recording finished.';
+    };
+    cameraRecorder.start(1000);
+    $('cameraStart').disabled=true;
+    $('cameraStop').disabled=false;
+    $('cameraStatus').textContent='Camera recording is in progress. Press Stop Camera Recording when finished.';
+  } catch(error) {
+    $('cameraStatus').textContent='Could not start camera: '+friendlyError(error);
+    cameraStream?.getTracks().forEach(t=>t.stop());
+    cameraStream=null;
+  }
+});
+$('cameraStop').addEventListener('click',()=>{
+  if(cameraRecorder?.state==='recording') cameraRecorder.stop();
+  $('cameraStop').disabled=true;
+  $('cameraStart').disabled=false;
 });
 
 const allowed=await checkAdmin();
 if(allowed) {
-  await Promise.all([loadLessons(),loadAnnouncements(),loadMaterialCount()]);
-  try { await setupAdminPush(); } catch(error) { console.error("Admin push setup:",error); $('adminPushStatus').textContent="Push setup could not finish: "+(error.message||""); $('adminAllowPush').hidden=false; }
+  await Promise.all([loadLessons(),loadAnnouncements(),loadMaterialCount(),loadMyProfile()]);
 }
+
+setupAdminPush().catch(error=>{const s=document.getElementById('adminPushStatus');if(s)s.textContent='Push setup could not finish: '+(error.message||'Please retry.');console.error(error);});
 </script>
 </body>
 </html>
