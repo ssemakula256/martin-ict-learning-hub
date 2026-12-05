@@ -122,7 +122,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
   <div style="background:#edf5ff;border-radius:8px;padding:16px;margin-bottom:16px">
     <strong>Device push notifications</strong>
     <p class="section-description" id="pushStatus" aria-live="polite">Check whether this device can receive notifications.</p>
-    <button class="action-button" id="enablePushButton" type="button">Enable Push Notifications</button>
+    <button class="action-button" id="enablePushButton" type="button" hidden>Allow notifications</button>
     <button class="action-button secondary" id="disablePushButton" type="button" style="margin-left:6px">Disable on This Device</button>
   </div>
   <div id="notificationList"><p class="empty">Loading notifications...</p></div>
@@ -153,7 +153,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 </div>
 
 <script type="module">
-import { supabase } from './supabase.js';
+import { supabase } from './supabase.js?v=20261205-push-upsert-1';
 
 const $ = id => document.getElementById(id);
 let currentUser = null;
@@ -392,81 +392,77 @@ async function getPushPublicKey(){
   return result.publicKey;
 }
 
-async function updatePushStatus(){
-  const status=$('pushStatus');
+async function registerCurrentDevice(){
+  if(!currentUser) return false;
   if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
-    status.textContent='This browser does not support web push notifications. Try an updated Chrome browser.';
-    $('enablePushButton').disabled=true;return;
+    $('pushStatus').textContent='This browser does not support web push notifications.';
+    return false;
   }
+  if(Notification.permission!=='granted'){
+    $('enablePushButton').hidden=false;
+    $('pushStatus').textContent=Notification.permission==='denied'
+      ? 'Notifications are blocked in browser settings. Change this site permission to allow them.'
+      : 'This device is ready. Allow notifications once to complete setup; after that registration is automatic.';
+    return false;
+  }
+  pushRegistration=await navigator.serviceWorker.register('./sw.js');
+  await navigator.serviceWorker.ready;
+  pushPublicKey=pushPublicKey||await getPushPublicKey();
+  let subscription=await pushRegistration.pushManager.getSubscription();
+  if(!subscription){
+    subscription=await pushRegistration.pushManager.subscribe({
+      userVisibleOnly:true,applicationServerKey:decodeVapidKey(pushPublicKey)
+    });
+  }
+  const json=subscription.toJSON();
+  if(!json.endpoint||!json.keys?.p256dh||!json.keys?.auth)throw new Error('Incomplete browser push subscription.');
+  // Register through a server-side function. This safely handles an endpoint
+  // already registered to another account on this same browser/device.
+  const {error:saveError}=await supabase.rpc('register_push_subscription',{
+    p_endpoint:json.endpoint,
+    p_p256dh:json.keys.p256dh,
+    p_auth_key:json.keys.auth
+  });
+  if(saveError)throw saveError;
+  $('enablePushButton').hidden=true;
+  $('disablePushButton').disabled=false;
+  $('pushStatus').textContent='Push notifications are active on this device. This device will register automatically whenever you sign in.';
+  return true;
+}
+async function updatePushStatus(){
   try{
-    pushRegistration=await navigator.serviceWorker.register('./sw.js');
-    const existing=await pushRegistration.pushManager.getSubscription();
-    status.textContent=existing
-      ? 'This device has a push subscription. Notifications permission: '+Notification.permission+'.'
-      : 'Notifications are not enabled on this device yet.';
-    $('disablePushButton').disabled=!existing;
+    if('serviceWorker' in navigator) pushRegistration=await navigator.serviceWorker.register('./sw.js');
+    await registerCurrentDevice();
   }catch(error){
-    status.textContent='Could not prepare this device for push notifications. '+(error.message||'');
-    console.error('Push status error:',error);
+    console.error('Automatic push setup:',error);
+    $('pushStatus').textContent='Automatic setup could not finish: '+(error.message||'Please retry.');
+    $('enablePushButton').hidden=false;
   }
 }
-
 async function enablePushNotifications(){
-  const button=$('enablePushButton');button.disabled=true;button.textContent='Enabling...';
+  const button=$('enablePushButton');button.disabled=true;button.textContent='Allowing...';
   try{
-    if(!('serviceWorker' in navigator)||!('PushManager' in window))throw new Error('This browser does not support web push.');
     const permission=await Notification.requestPermission();
-    if(permission!=='granted')throw new Error('Notification permission was not granted. Check your browser site settings.');
-    pushRegistration=await navigator.serviceWorker.register('./sw.js');
-    await navigator.serviceWorker.ready;
-    pushPublicKey=pushPublicKey||await getPushPublicKey();
-    let subscription=await pushRegistration.pushManager.getSubscription();
-    if(!subscription){
-      subscription=await pushRegistration.pushManager.subscribe({
-        userVisibleOnly:true,
-        applicationServerKey:decodeVapidKey(pushPublicKey)
-      });
-    }
-    const json=subscription.toJSON();
-    if(!json.endpoint||!json.keys?.p256dh||!json.keys?.auth)throw new Error('The browser returned an incomplete push subscription.');
-    const {data:existing,error:lookupError}=await supabase.from('push_subscriptions')
-      .select('id').eq('user_id',currentUser.id).eq('endpoint',json.endpoint).maybeSingle();
-    if(lookupError)throw lookupError;
-    const row={user_id:currentUser.id,endpoint:json.endpoint,p256dh:json.keys.p256dh,auth_key:json.keys.auth};
-    if(!existing){
-      const {error:insertError}=await supabase.from('push_subscriptions').insert(row);
-      if(insertError)throw insertError;
-    }
-    $('pushStatus').textContent='Push notifications are enabled on this device.';
-    $('disablePushButton').disabled=false;
-    alert('Push notifications are now enabled on this device.');
+    if(permission!=='granted')throw new Error('Permission was not granted. Check this website in browser settings.');
+    await registerCurrentDevice();
   }catch(error){
-    console.error('Enable push error:',error);
-    $('pushStatus').textContent=error.message||'Could not enable push notifications.';
-    alert(error.message||'Could not enable push notifications.');
-  }finally{
-    button.disabled=false;button.textContent='Enable Push Notifications';
-  }
+    $('pushStatus').textContent=error.message||'Could not enable notifications.';
+  }finally{button.disabled=false;button.textContent='Allow notifications';}
 }
-
 async function disablePushNotifications(){
-  const button=$('disablePushButton');button.disabled=true;
   try{
     pushRegistration=pushRegistration||await navigator.serviceWorker.ready;
     const subscription=await pushRegistration.pushManager.getSubscription();
     if(subscription){
-      const endpoint=subscription.endpoint;
       const {error}=await supabase.from('push_subscriptions').delete()
-        .eq('user_id',currentUser.id).eq('endpoint',endpoint);
+        .eq('user_id',currentUser.id).eq('endpoint',subscription.endpoint);
       if(error)throw error;
       await subscription.unsubscribe();
     }
-    $('pushStatus').textContent='Push notifications have been disabled on this device.';
-  }catch(error){
-    console.error('Disable push error:',error);
-    $('pushStatus').textContent='Could not disable push notifications. '+(error.message||'');
-    button.disabled=false;
-  }
+    $('pushStatus').textContent='Push notifications disabled on this device.';
+    $('disablePushButton').disabled=true;
+    $('enablePushButton').hidden=Notification.permission!=='default';
+  }catch(error){$('pushStatus').textContent='Could not disable notifications: '+(error.message||'');}
 }
 $('enablePushButton').addEventListener('click',enablePushNotifications);
 $('disablePushButton').addEventListener('click',disablePushNotifications);
@@ -488,4 +484,3 @@ if(await checkStudent()){
 </script>
 </body>
 </html>
-
