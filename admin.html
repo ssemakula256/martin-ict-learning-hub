@@ -739,34 +739,72 @@ window.addEventListener('beforeunload',()=>{
 
 
 // Jitsi live classroom: create a shareable room URL and open the meeting.
+
+// Embedded Jitsi classroom
 let currentJitsiUrl = '';
+
 function makeRoomName() {
-  const suffix = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,12);
+  const suffix = (crypto.randomUUID
+    ? crypto.randomUUID()
+    : String(Date.now()) + Math.random().toString(36).slice(2)
+  ).replace(/-/g,'').slice(0,20);
+
   return 'martin-ict-' + suffix;
 }
+
 function getJitsiUrl() {
-  const room = $('jitsiRoomName').value.trim().replace(/[^a-zA-Z0-9_-]/g,'-');
-  if (!room) { $('jitsiStatus').textContent='Enter a room name or select Create Room Link.'; return ''; }
+  const room = $('jitsiRoomName').value.trim()
+    .replace(/[^a-zA-Z0-9_-]/g,'-');
+
+  if (!/^[a-zA-Z0-9_-]{12,100}$/.test(room)) {
+    $('jitsiStatus').textContent =
+      'Create a new room link or enter a room code with at least 12 characters.';
+    return '';
+  }
+
   $('jitsiRoomName').value = room;
-  currentJitsiUrl = 'https://meet.jit.si/' + encodeURIComponent(room);
+
+  currentJitsiUrl = new URL(
+    './call.html?room=' + encodeURIComponent(room),
+    location.href
+  ).href;
+
   $('copyJitsiLink').disabled = false;
-  $('jitsiStatus').textContent = 'Student link: ' + currentJitsiUrl;
+
+  $('jitsiStatus').textContent =
+    'Classroom link: ' + currentJitsiUrl;
+
   return currentJitsiUrl;
 }
+
 $('createJitsiRoom').addEventListener('click',()=>{
   $('jitsiRoomName').value = makeRoomName();
   getJitsiUrl();
 });
+
 $('joinJitsiRoom').addEventListener('click',()=>{
-  const url=getJitsiUrl();
-  if(url) window.open(url,'_blank','noopener,noreferrer');
+  const url = getJitsiUrl();
+
+  if(url) {
+    window.open(url,'_blank','noopener,noreferrer');
+  }
 });
+
 $('copyJitsiLink').addEventListener('click',async()=>{
-  const url=currentJitsiUrl || getJitsiUrl();
+  const url = currentJitsiUrl || getJitsiUrl();
+
   if(!url) return;
-  try { await navigator.clipboard.writeText(url); $('jitsiStatus').textContent='Student link copied: '+url; }
-  catch(_) { $('jitsiStatus').textContent='Copy unavailable in this browser. Share this link manually: '+url; }
+
+  try {
+    await navigator.clipboard.writeText(url);
+    $('jitsiStatus').textContent =
+      'Student classroom link copied. Share it with your class.';
+  } catch(error) {
+    $('jitsiStatus').textContent =
+      'Copy unavailable. Share this link manually: ' + url;
+  }
 });
+
 
 // Camera recorder reuses the dashboard's existing preview/download/save workflow.
 let cameraStream = null;
