@@ -501,7 +501,7 @@ if(await checkStudent()){
   await Promise.all([loadLessons(),loadAnnouncements(),loadMaterials(),loadNotifications()]);
   listenForNotifications();
   await updatePushStatus();
-}
+}<script type="module" src="./presence-heartbeat.js"></script>
 </script>
 </body>
 </html>
