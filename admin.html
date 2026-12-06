@@ -819,6 +819,7 @@ if(allowed) {
 }
 
 setupAdminPush().catch(error=>{const s=document.getElementById('adminPushStatus');if(s)s.textContent='Push setup could not finish: '+(error.message||'Please retry.');console.error(error);});
+<script type="module" src="./presence-heartbeat.js"></script>
 </script>
 </body>
 </html>
