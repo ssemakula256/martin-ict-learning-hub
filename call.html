@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#092b55">
+<title>Live Video Call | MARTIN ICT LEARNING HUB</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#eef3f9;
+  color:#172b45;
+}
+header{
+  background:#092b55;
+  color:white;
+  padding:16px 20px;
+}
+header h1{font-size:19px;margin:0}
+header p{font-size:12px;color:#d7e5f5;margin:5px 0 0}
+main{max-width:1100px;margin:22px auto;padding:0 14px}
+.panel{
+  background:white;
+  border:1px solid #dce5ef;
+  border-radius:12px;
+  padding:16px;
+}
+#meet{
+  width:100%;
+  height:75vh;
+  min-height:480px;
+  background:#101827;
+  border-radius:9px;
+  overflow:hidden;
+}
+#meet iframe{width:100%;height:100%;border:0}
+.status{font-size:13px;color:#5d6d80;margin:12px 0}
+button{
+  background:#092b55;
+  color:white;
+  border:0;
+  border-radius:6px;
+  padding:11px 16px;
+  font:inherit;
+  cursor:pointer;
+}
+button:hover{background:#17477c}
+@media(max-width:600px){
+  main{margin:10px auto;padding:0 8px}
+  .panel{padding:9px}
+  #meet{height:72vh;min-height:420px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>MARTIN ICT LEARNING HUB</h1>
+  <p>Live classroom and video calls</p>
+</header>
+
+<main>
+<section class="panel">
+
+<p id="status" class="status" role="status" aria-live="polite">
+Checking your hub account...
+</p>
+
+<div id="meet" aria-label="Jitsi video meeting"></div>
+
+<p class="status">
+Allow camera and microphone access when your browser requests permission.
+</p>
+
+<button id="leave" type="button">Leave Call</button>
+
+</section>
+</main>
+
+<script type="module">
+import { supabase } from './supabase.js';
+
+const statusBox = document.getElementById('status');
+const room = new URLSearchParams(location.search).get('room') || '';
+
+let api = null;
+let leaving = false;
+
+function getHomePage(){
+  return './student.html';
+}
+
+function leaveCall(){
+  if(leaving) return;
+  leaving = true;
+
+  if(api){
+    api.dispose();
+    api = null;
+  }
+
+  location.href = getHomePage();
+}
+
+document.getElementById('leave')
+  .addEventListener('click', leaveCall);
+
+window.addEventListener('beforeunload',()=>{
+  if(api){
+    api.dispose();
+    api = null;
+  }
+});
+
+async function start(){
+
+  if(!/^[a-zA-Z0-9_-]{12,100}$/.test(room)){
+    statusBox.textContent =
+      'Invalid meeting link. Ask your teacher for a valid classroom link.';
+    return;
+  }
+
+  try{
+
+    const {data,error} = await supabase.auth.getUser();
+
+    if(error || !data.user){
+      location.href = './index.html';
+      return;
+    }
+
+    const {data:profile,error:profileError} =
+      await supabase
+        .from('profiles')
+        .select('display_name,full_name,role')
+        .eq('id',data.user.id)
+        .maybeSingle();
+
+    if(profileError || !profile){
+      statusBox.textContent =
+        'Your hub profile could not be verified. Please contact the administrator.';
+      return;
+    }
+
+    const displayName =
+      profile.display_name ||
+      profile.full_name ||
+      'Hub Member';
+
+    statusBox.textContent =
+      'Connecting to your live meeting...';
+
+    const script = document.createElement('script');
+    script.src = 'https://meet.jit.si/external_api.js';
+
+    script.onload = ()=>{
+
+      try{
+
+        api = new JitsiMeetExternalAPI('meet.jit.si',{
+          roomName:room,
+          parentNode:document.getElementById('meet'),
+          width:'100%',
+          height:'100%',
+
+          userInfo:{
+            displayName:displayName
+          },
+
+          configOverwrite:{
+            prejoinPageEnabled:true,
+            startWithAudioMuted:true,
+            startWithVideoMuted:true
+          },
+
+          interfaceConfigOverwrite:{
+            MOBILE_APP_PROMO:false
+          }
+        });
+
+        api.addEventListener(
+          'videoConferenceJoined',
+          ()=>{
+            statusBox.textContent =
+              'Connected successfully. You can now participate in the call.';
+          }
+        );
+
+        api.addEventListener(
+          'videoConferenceLeft',
+          ()=>{
+            statusBox.textContent =
+              'You have left the meeting.';
+          }
+        );
+
+        api.addEventListener(
+          'readyToClose',
+          ()=>{
+            if(api){
+              api.dispose();
+              api = null;
+            }
+            statusBox.textContent =
+              'Meeting closed. You can return to your dashboard.';
+          }
+        );
+
+      }catch(error){
+        console.error(error);
+        statusBox.textContent =
+          'Could not start the meeting. Please try again.';
+      }
+    };
+
+    script.onerror = ()=>{
+      statusBox.textContent =
+        'The video-call service could not load. Check your internet connection.';
+    };
+
+    document.head.appendChild(script);
+
+  }catch(error){
+    console.error(error);
+    statusBox.textContent =
+      'An error occurred while checking your hub account.';
+  }
+}
+
+start();
+</script>
+
+</body>
+</html>
